@@ -292,7 +292,7 @@
       </div>
 
       <!-- Rail Controls -->
-      <div class="px-4 py-2.5 space-y-2.5 flex-1 flex flex-col overflow-y-auto">
+      <div class="px-4 py-2.5 space-y-2.5 flex-1 min-h-0 flex flex-col overflow-y-auto">
         <!-- 1. Preset Scenarios -->
         <section class="space-y-1.5">
           <div class="flex items-center justify-between">
@@ -396,29 +396,29 @@
           <!-- Dual-Path Result Preview (compact, hidden until used) -->
           <div id="dual-path-box" class="hidden rounded-xl bg-[#09090b] border border-white/[0.06] p-2 text-[10.5px] leading-snug space-y-1 text-[#8e8e98]"></div>
         </section>
+      </div>
 
-        <!-- Bottom Export & Quiet Arrow Controls -->
-        <div class="mt-auto pt-2 border-t border-white/[0.06] space-y-2">
-          <button id="btn-export" type="button" class="ember-btn-secondary w-full py-1.5 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
+      <!-- Pinned Bottom Export & Quiet Arrow Controls -->
+      <div class="shrink-0 px-4 py-2.5 bg-[#0c0c0e] border-t border-white/[0.06] space-y-2">
+        <button id="btn-export" type="button" class="ember-btn-secondary w-full py-1.5 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          导出 JSON
+        </button>
+        <div class="flex items-center justify-end gap-1.5">
+          <button id="btn-nav-prev" type="button" aria-label="Previous" class="ember-btn-secondary w-8 h-7 rounded-md flex items-center justify-center text-[#8e8e98]">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6" />
             </svg>
-            导出 JSON
           </button>
-          <div class="flex items-center gap-1.5">
-            <button id="btn-nav-prev" type="button" aria-label="Previous" class="ember-btn-secondary w-8 h-7 rounded-md flex items-center justify-center text-[#8e8e98]">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m15 18-6-6 6-6" />
-              </svg>
-            </button>
-            <button id="btn-nav-next" type="button" aria-label="Next" class="ember-btn-secondary w-8 h-7 rounded-md flex items-center justify-center text-[#8e8e98]">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m9 18 6-6-6-6" />
-              </svg>
-            </button>
-          </div>
+          <button id="btn-nav-next" type="button" aria-label="Next" class="ember-btn-secondary w-8 h-7 rounded-md flex items-center justify-center text-[#8e8e98]">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
         </div>
       </div>
     </aside>
