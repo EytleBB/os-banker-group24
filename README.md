@@ -1,9 +1,9 @@
 # 操作系统原理课内实践 · 题目四：资源分配安全性与死锁状态辨析
 
 > **小组**：第24组（3人）  
-> **在线演示网址**：`[部署到 Cloudflare Pages 后填入网址]`  
+> **在线演示网址**：https://os-banker-group24.pages.dev  
 > **GitHub 仓库地址**：https://github.com/EytleBB/os-banker-group24  
-> **提交对应 Commit SHA**：`[最终提交前执行 git rev-parse HEAD 填入]`
+> **提交对应 Commit SHA**：`[最终提交打包前执行 git rev-parse HEAD 填入]`
 
 ## 一、研究问题与实验目标
 
