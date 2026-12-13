@@ -29,14 +29,26 @@
 
 ```text
 .
-├── index.html                  # 单文件交互式演示网页（零构建依赖）
-├── README.md                   # 项目说明、分工、运行与部署指南
-├── docs/                       # （后续补充）小组报告、模型交互与人工核对材料
-│   ├── llm_interactions.md
-│   ├── manual_verification.md
-│   └── group_report.md
-├── evidence/                   # （后续补充）网页导出的 JSON 原始输出与截图
-└── individual/                 # （后续补充）各成员个人分析（半页至一页）
+├── index.html                           # 单文件交互式演示网页（零构建依赖）
+├── README.md                            # 项目说明、分工、运行与部署指南
+├── docs/                                # 模型交互、人工核对与小组报告
+│   ├── llm_interactions.md              # 3 段大模型关键对话与独立核验
+│   ├── manual_verification.md           # 案例一与双路径人工分步核对表
+│   ├── 个人初始假设_林伊.md              # 成员初始假设留档
+│   └── group_report.md                  # （阶段二补充）4–6 页小组报告
+├── evidence/                            # 网页导出的 JSON 原始输出与关键状态截图
+│   ├── banker_case1_safe.json
+│   ├── banker_case2_unsafe_not_deadlock.json
+│   ├── banker_case2_after_P0_release.json
+│   ├── banker_case3_actual_deadlock.json
+│   ├── banker_dual_path_P0_111.json
+│   └── screenshots/
+│       ├── 01_case1_safe_and_trace.png
+│       ├── 02_case1_dual_path_P0_111.png
+│       ├── 03a_case2_unsafe_not_deadlock.png
+│       ├── 03b_case2_after_P0_release.png
+│       └── 04_case3_actual_deadlock.png
+└── individual/                          # （后续补充）各成员个人分析（半页至一页）
 ```
 
 ## 四、本地运行与复现步骤
