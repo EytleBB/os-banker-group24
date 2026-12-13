@@ -242,50 +242,50 @@
   </style>
 </head>
 
-<body class="bg-[#08080a] text-[#f4f4f6] min-h-screen selection:bg-white/15 selection:text-white">
+<body class="bg-[#08080a] text-[#f4f4f6] min-h-screen lg:h-screen lg:overflow-hidden selection:bg-white/15 selection:text-white">
   <!-- Subtle Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl px-3.5 py-2.5 text-xs font-medium ember-toast flex items-center gap-2.5 transition-opacity">
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl px-3 py-2 text-xs font-medium ember-toast flex items-center gap-2 transition-opacity">
     <span id="toast-dot" class="ember-dot dot-zinc"></span>
     <span id="toast-text" class="text-[#e4e4ec]"></span>
   </div>
 
-  <div class="min-h-screen flex flex-col lg:flex-row">
+  <div class="min-h-screen lg:h-screen flex flex-col lg:flex-row">
     <!-- ==================================================================
-         LEFT CONTROL RAIL (310px, Obsidian Matte #0c0c0e)
+         LEFT CONTROL RAIL (286px, Obsidian Matte #0c0c0e)
          ================================================================== -->
-    <aside class="w-full lg:w-[310px] xl:w-[320px] shrink-0 bg-[#0c0c0e] border-b lg:border-b-0 lg:border-r border-white/[0.07] flex flex-col">
+    <aside class="w-full lg:w-[286px] xl:w-[296px] lg:h-screen shrink-0 bg-[#0c0c0e] border-b lg:border-b-0 lg:border-r border-white/[0.07] flex flex-col">
       <!-- Brand Header -->
-      <div class="h-14 px-5 flex items-center justify-between border-b border-white/[0.06]">
-        <div class="flex items-center gap-2.5">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-[#f4f4f6] shrink-0">
+      <div class="h-12 px-4 flex items-center justify-between border-b border-white/[0.06] shrink-0">
+        <div class="flex items-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-[#f4f4f6] shrink-0">
             <rect x="3" y="3" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.6" />
             <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.55" />
             <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.55" />
             <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.9" />
           </svg>
-          <span class="text-sm font-semibold tracking-tight text-[#f4f4f6]">Banker's Lab</span>
+          <span class="text-[13px] font-semibold tracking-tight text-[#f4f4f6]">Banker's Lab</span>
         </div>
-        <span class="text-[11px] font-mono text-[#6e6e78]">G24 · T4</span>
+        <span class="text-[10px] font-mono text-[#6e6e78]">G24 · T4</span>
       </div>
 
       <!-- Rail Controls -->
-      <div class="p-5 space-y-6 flex-1 flex flex-col">
+      <div class="px-4 py-3 space-y-3 flex-1 flex flex-col overflow-y-auto">
         <!-- 1. Preset Scenarios -->
-        <section class="space-y-2.5">
+        <section class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="text-[11px] font-medium uppercase tracking-[0.08em] text-[#6e6e78]">基准案例</label>
-            <button id="btn-reset" type="button" class="text-[11px] text-[#8e8e98] hover:text-[#f4f4f6] transition">重置当前</button>
+            <label class="text-[10px] font-medium uppercase tracking-[0.08em] text-[#6e6e78]">基准案例</label>
+            <button id="btn-reset" type="button" class="text-[10px] text-[#8e8e98] hover:text-[#f4f4f6] transition">重置</button>
           </div>
-          <div class="space-y-1 p-1 rounded-xl bg-[#09090b] border border-white/[0.06]">
-            <button id="btn-preset-1" type="button" class="preset-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]">
-              <span class="flex items-center gap-2"><span class="ember-dot dot-emerald"></span>案例一 · 安全状态</span>
+          <div class="space-y-0.5 p-1 rounded-xl bg-[#09090b] border border-white/[0.06]">
+            <button id="btn-preset-1" type="button" class="preset-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]">
+              <span class="flex items-center gap-2"><span class="ember-dot dot-emerald"></span>案例一 · 安全</span>
               <span class="font-mono text-[10px] text-[#6e6e78]">2,2,2</span>
             </button>
-            <button id="btn-preset-2" type="button" class="preset-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]">
+            <button id="btn-preset-2" type="button" class="preset-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]">
               <span class="flex items-center gap-2"><span class="ember-dot dot-amber"></span>案例二 · 不安全未死锁</span>
               <span class="font-mono text-[10px] text-[#6e6e78]">1,1,1</span>
             </button>
-            <button id="btn-preset-3" type="button" class="preset-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]">
+            <button id="btn-preset-3" type="button" class="preset-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]">
               <span class="flex items-center gap-2"><span class="ember-dot dot-rose"></span>案例三 · 实际已死锁</span>
               <span class="font-mono text-[10px] text-[#6e6e78]">1,1,1</span>
             </button>
@@ -295,72 +295,72 @@
         <div class="h-px bg-white/[0.06]"></div>
 
         <!-- 2. System Total & Conservation -->
-        <section class="space-y-2.5">
+        <section class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="text-[11px] font-medium uppercase tracking-[0.08em] text-[#6e6e78]">系统总量 Total</label>
-            <span id="badge-conservation" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#8e8e98]">
+            <label class="text-[10px] font-medium uppercase tracking-[0.08em] text-[#6e6e78]">Total</label>
+            <span id="badge-conservation" class="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#8e8e98]">
               <span id="dot-conservation" class="ember-dot dot-emerald"></span>
               <span id="text-conservation">守恒</span>
             </span>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="ember-recessed rounded-lg px-2.5 py-2 flex items-center justify-between">
-              <span class="text-[11px] font-mono text-[#6e6e78]">A</span>
-              <input id="total-0" type="number" min="0" max="99" class="total-input w-10 text-right font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none" />
+          <div class="grid grid-cols-3 gap-1.5">
+            <div class="ember-recessed rounded-lg px-2 py-1.5 flex items-center justify-between">
+              <span class="text-[10px] font-mono text-[#6e6e78]">A</span>
+              <input id="total-0" type="number" min="0" max="99" class="total-input w-8 text-right font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none" />
             </div>
-            <div class="ember-recessed rounded-lg px-2.5 py-2 flex items-center justify-between">
-              <span class="text-[11px] font-mono text-[#6e6e78]">B</span>
-              <input id="total-1" type="number" min="0" max="99" class="total-input w-10 text-right font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none" />
+            <div class="ember-recessed rounded-lg px-2 py-1.5 flex items-center justify-between">
+              <span class="text-[10px] font-mono text-[#6e6e78]">B</span>
+              <input id="total-1" type="number" min="0" max="99" class="total-input w-8 text-right font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none" />
             </div>
-            <div class="ember-recessed rounded-lg px-2.5 py-2 flex items-center justify-between">
-              <span class="text-[11px] font-mono text-[#6e6e78]">C</span>
-              <input id="total-2" type="number" min="0" max="99" class="total-input w-10 text-right font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none" />
+            <div class="ember-recessed rounded-lg px-2 py-1.5 flex items-center justify-between">
+              <span class="text-[10px] font-mono text-[#6e6e78]">C</span>
+              <input id="total-2" type="number" min="0" max="99" class="total-input w-8 text-right font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none" />
             </div>
           </div>
-          <div class="flex items-center justify-between text-[11px] px-0.5 pt-0.5">
-            <span class="text-[#6e6e78]">已分配 <span id="sum-alloc-display" class="font-mono tabular-nums text-[#c8c8d2] ml-1"></span></span>
-            <span class="text-[#6e6e78]">可用 <span id="avail-display" class="font-mono tabular-nums text-[#f4f4f6] font-semibold ml-1"></span></span>
+          <div class="flex items-center justify-between text-[11px] px-0.5">
+            <span class="text-[#6e6e78]">∑Alloc <span id="sum-alloc-display" class="font-mono tabular-nums text-[#c8c8d2] ml-1"></span></span>
+            <span class="text-[#6e6e78]">Avail <span id="avail-display" class="font-mono tabular-nums text-[#f4f4f6] font-semibold ml-1"></span></span>
           </div>
-          <p id="conservation-error" class="hidden text-[11px] text-[#f43f5e] leading-snug"></p>
+          <p id="conservation-error" class="hidden text-[10px] text-[#f43f5e] leading-snug"></p>
         </section>
 
         <div class="h-px bg-white/[0.06]"></div>
 
         <!-- 3. Request & Dual-Path Runner -->
-        <section class="space-y-3">
+        <section class="space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-[11px] font-medium uppercase tracking-[0.08em] text-[#6e6e78]">请求与双路径推演</label>
+            <label class="text-[10px] font-medium uppercase tracking-[0.08em] text-[#6e6e78]">请求推演</label>
             <button id="btn-fill-benchmark" type="button" class="text-[10px] font-mono px-1.5 py-0.5 rounded ember-kbd text-[#c8c8d2] hover:text-white transition">
               P0(1,1,1)
             </button>
           </div>
 
           <div class="grid grid-cols-4 gap-1.5">
-            <select id="req-pid" class="ember-recessed ember-select rounded-lg px-2 py-2 text-xs font-mono font-medium">
+            <select id="req-pid" class="ember-recessed ember-select rounded-lg px-2 py-1.5 text-xs font-mono font-medium">
               <option value="0">P0</option>
               <option value="1">P1</option>
               <option value="2">P2</option>
               <option value="3">P3</option>
             </select>
-            <div class="ember-recessed rounded-lg px-2 py-1.5 flex flex-col">
+            <div class="ember-recessed rounded-lg px-2 py-1 flex flex-col">
               <span class="text-[9px] font-mono text-[#6e6e78] leading-none">A</span>
               <input id="req-0" type="number" min="0" max="99" value="1" class="w-full font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none mt-0.5" />
             </div>
-            <div class="ember-recessed rounded-lg px-2 py-1.5 flex flex-col">
+            <div class="ember-recessed rounded-lg px-2 py-1 flex flex-col">
               <span class="text-[9px] font-mono text-[#6e6e78] leading-none">B</span>
               <input id="req-1" type="number" min="0" max="99" value="1" class="w-full font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none mt-0.5" />
             </div>
-            <div class="ember-recessed rounded-lg px-2 py-1.5 flex flex-col">
+            <div class="ember-recessed rounded-lg px-2 py-1 flex flex-col">
               <span class="text-[9px] font-mono text-[#6e6e78] leading-none">C</span>
               <input id="req-2" type="number" min="0" max="99" value="1" class="w-full font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none mt-0.5" />
             </div>
           </div>
 
-          <div class="space-y-2 pt-0.5">
-            <button id="btn-compare" type="button" class="ember-btn-primary w-full py-2 px-3 rounded-lg text-xs font-medium">
-              双路径对比推演
+          <div class="space-y-1.5">
+            <button id="btn-compare" type="button" class="ember-btn-primary w-full py-1.5 px-3 rounded-lg text-xs font-medium">
+              双路径推演
             </button>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-2 gap-1.5">
               <button id="btn-apply-banker" type="button" class="ember-btn-secondary py-1.5 px-2 rounded-lg text-[11px] font-medium">
                 银行家执行
               </button>
@@ -370,94 +370,82 @@
             </div>
           </div>
 
-          <!-- Dual-Path Result Preview -->
-          <div id="dual-path-box" class="rounded-xl bg-[#09090b] border border-white/[0.06] p-3 text-[11px] leading-relaxed space-y-2 text-[#8e8e98]">
-            <div>点击「双路径对比推演」可在不修改当前矩阵的情况下，并列查看银行家检查（拒绝/回滚）与直接分配的差异。</div>
-          </div>
+          <!-- Dual-Path Result Preview (compact, hidden until used) -->
+          <div id="dual-path-box" class="hidden rounded-xl bg-[#09090b] border border-white/[0.06] p-2 text-[10.5px] leading-snug space-y-1 text-[#8e8e98]"></div>
         </section>
 
         <!-- Bottom Export -->
-        <div class="mt-auto pt-4 border-t border-white/[0.06]">
-          <button id="btn-export" type="button" class="ember-btn-secondary w-full py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-2">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <div class="mt-auto pt-2.5 border-t border-white/[0.06]">
+          <button id="btn-export" type="button" class="ember-btn-secondary w-full py-1.5 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            导出 JSON 证据
+            导出 JSON
           </button>
         </div>
       </div>
     </aside>
 
     <!-- ==================================================================
-         MAIN WORKSPACE (Obsidian Base #08080a, generous whitespace)
+         MAIN WORKSPACE (Obsidian Base #08080a, single-screen fit)
          ================================================================== -->
-    <main class="flex-1 min-w-0 bg-[#08080a]">
-      <div class="max-w-5xl mx-auto px-5 sm:px-8 py-6 lg:py-8 space-y-6">
-        <!-- Page Header -->
-        <header class="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[#f4f4f6]">资源分配安全性与死锁辨析</h1>
-            <p class="text-xs text-[#6e6e78] mt-1">
-              <span id="active-case-tag" class="text-[#c8c8d2]"></span>
-              <span class="mx-2 text-white/15">·</span>
-              浏览器内存离散模拟，按 P0 → P3 顺序扫描
-            </p>
+    <main class="flex-1 min-w-0 lg:h-screen bg-[#08080a] overflow-y-auto lg:overflow-hidden flex flex-col">
+      <div class="w-full max-w-5xl mx-auto px-5 sm:px-7 py-4 lg:py-5 flex-1 min-h-0 flex flex-col gap-3.5">
+        <!-- Compact Header -->
+        <header class="flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-baseline gap-2.5 min-w-0">
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[#f4f4f6] whitespace-nowrap">资源分配安全性与死锁辨析</h1>
+            <span id="active-case-tag" class="text-xs text-[#6e6e78] truncate"></span>
           </div>
+          <span class="hidden sm:inline text-[11px] font-mono text-[#6e6e78] whitespace-nowrap">P0 → P3</span>
         </header>
 
         <!-- Independent Status Cards (Safety vs Actual Deadlock) -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="ember-surface rounded-2xl p-5 flex flex-col justify-between gap-3">
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-3 shrink-0">
+          <div class="ember-surface rounded-xl px-4 py-3 flex flex-col gap-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-medium text-[#8e8e98]">安全性判定 · <span class="font-mono text-[#6e6e78]">Max / Need</span></span>
-              <span id="badge-safety" class="inline-flex items-center gap-1.5 text-xs font-medium">
+              <span class="text-[11px] font-medium text-[#8e8e98]">安全性 · <span class="font-mono text-[#6e6e78]">Need</span></span>
+              <span id="badge-safety" class="inline-flex items-center gap-1.5 text-[11px] font-medium">
                 <span id="dot-safety" class="ember-dot dot-emerald"></span>
                 <span id="label-safety"></span>
               </span>
             </div>
-            <div>
-              <div id="safety-headline" class="text-lg font-semibold tracking-tight text-[#f4f4f6] font-mono tabular-nums"></div>
-              <p id="safety-detail" class="text-xs text-[#8e8e98] mt-1.5 leading-relaxed"></p>
+            <div class="flex items-baseline justify-between gap-3 min-w-0">
+              <div id="safety-headline" class="text-base font-semibold tracking-tight text-[#f4f4f6] font-mono tabular-nums whitespace-nowrap"></div>
+              <p id="safety-detail" class="text-[11px] text-[#6e6e78] truncate"></p>
             </div>
           </div>
 
-          <div class="ember-surface rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div class="ember-surface rounded-xl px-4 py-3 flex flex-col gap-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-medium text-[#8e8e98]">实际死锁判定 · <span class="font-mono text-[#6e6e78]">Actual Request</span></span>
-              <span id="badge-deadlock" class="inline-flex items-center gap-1.5 text-xs font-medium">
+              <span class="text-[11px] font-medium text-[#8e8e98]">实际死锁 · <span class="font-mono text-[#6e6e78]">Actual Request</span></span>
+              <span id="badge-deadlock" class="inline-flex items-center gap-1.5 text-[11px] font-medium">
                 <span id="dot-deadlock" class="ember-dot dot-sky"></span>
                 <span id="label-deadlock"></span>
               </span>
             </div>
-            <div>
-              <div id="deadlock-headline" class="text-lg font-semibold tracking-tight text-[#f4f4f6]"></div>
-              <p id="deadlock-detail" class="text-xs text-[#8e8e98] mt-1.5 leading-relaxed"></p>
+            <div class="flex items-baseline justify-between gap-3 min-w-0">
+              <div id="deadlock-headline" class="text-base font-semibold tracking-tight text-[#f4f4f6] whitespace-nowrap"></div>
+              <p id="deadlock-detail" class="text-[11px] text-[#6e6e78] truncate"></p>
             </div>
           </div>
         </section>
 
         <!-- Editable Resource Matrix -->
-        <section class="ember-surface rounded-2xl overflow-hidden">
-          <div class="px-5 py-4 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-medium text-[#f4f4f6]">资源分配矩阵</h2>
-              <p class="text-[11px] text-[#6e6e78] mt-0.5">直接点击数字可编辑；修改 Max 验证安全性与死锁独立性</p>
-            </div>
-            <span class="text-[11px] font-mono text-[#6e6e78]">A / B / C</span>
-          </div>
+        <section class="ember-surface rounded-xl overflow-hidden shrink-0">
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse">
               <thead>
                 <tr class="border-b border-white/[0.06] text-[11px] font-medium text-[#6e6e78]">
-                  <th class="py-3 pl-5 pr-3 text-left font-medium whitespace-nowrap">进程</th>
-                  <th class="py-3 px-2 text-center font-medium whitespace-nowrap">Allocation</th>
-                  <th class="py-3 px-2 text-center font-medium whitespace-nowrap">Max</th>
-                  <th class="py-3 px-2 text-center font-medium whitespace-nowrap">Need</th>
-                  <th class="py-3 px-2 text-center font-medium whitespace-nowrap">Actual Request</th>
-                  <th class="py-3 px-3 text-left font-medium whitespace-nowrap">状态</th>
-                  <th class="py-3 pl-2 pr-5 text-right font-medium whitespace-nowrap">操作</th>
+                  <th class="py-2.5 pl-4 pr-2 text-left font-medium whitespace-nowrap">进程</th>
+                  <th class="py-2.5 px-2 text-center font-medium whitespace-nowrap">Allocation</th>
+                  <th class="py-2.5 px-2 text-center font-medium whitespace-nowrap">Max</th>
+                  <th class="py-2.5 px-2 text-center font-medium whitespace-nowrap">Need</th>
+                  <th class="py-2.5 px-2 text-center font-medium whitespace-nowrap">Actual Request</th>
+                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">状态</th>
+                  <th class="py-2.5 pl-2 pr-4 text-right font-medium whitespace-nowrap">操作</th>
                 </tr>
               </thead>
               <tbody id="matrix-tbody" class="divide-y divide-white/[0.05]"></tbody>
@@ -466,46 +454,46 @@
         </section>
 
         <!-- Bottom Tabbed Card (Trace / Log / Boundaries) -->
-        <section class="ember-surface rounded-2xl overflow-hidden">
-          <div class="px-5 py-3 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+        <section class="ember-surface rounded-xl overflow-hidden flex-1 min-h-0 flex flex-col">
+          <div class="px-4 py-2 border-b border-white/[0.06] flex items-center justify-between gap-2 shrink-0">
             <!-- Segmented Tabs -->
             <div class="inline-flex items-center p-0.5 rounded-lg bg-[#09090b] border border-white/[0.06]" role="tablist">
-              <button type="button" data-tab="trace" class="tab-btn ember-seg-active px-3 py-1.5 rounded-md text-xs font-medium transition">
+              <button type="button" data-tab="trace" class="tab-btn ember-seg-active px-2.5 py-1 rounded-md text-xs font-medium transition">
                 安全性轨迹
               </button>
-              <button type="button" data-tab="log" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#8e8e98] hover:text-[#e4e4ec] transition border border-transparent">
-                操作日志 <span id="log-count" class="ml-1 font-mono text-[10px] text-[#6e6e78]">0</span>
+              <button type="button" data-tab="log" class="tab-btn px-2.5 py-1 rounded-md text-xs font-medium text-[#8e8e98] hover:text-[#e4e4ec] transition border border-transparent">
+                日志 <span id="log-count" class="ml-0.5 font-mono text-[10px] text-[#6e6e78]">0</span>
               </button>
-              <button type="button" data-tab="rules" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#8e8e98] hover:text-[#e4e4ec] transition border border-transparent">
-                模型边界
+              <button type="button" data-tab="rules" class="tab-btn px-2.5 py-1 rounded-md text-xs font-medium text-[#8e8e98] hover:text-[#e4e4ec] transition border border-transparent">
+                边界
               </button>
             </div>
 
             <!-- Contextual controls for active tab -->
-            <div id="trace-controls" class="flex items-center gap-1.5">
-              <button id="btn-step-prev" type="button" class="ember-btn-secondary px-2.5 py-1 rounded-md text-[11px]">上一步</button>
-              <span id="step-indicator" class="font-mono tabular-nums text-[11px] text-[#8e8e98] px-1.5"></span>
-              <button id="btn-step-next" type="button" class="ember-btn-secondary px-2.5 py-1 rounded-md text-[11px]">下一步</button>
-              <button id="btn-step-all" type="button" class="ember-btn-secondary px-2.5 py-1 rounded-md text-[11px] text-[#f4f4f6]">全部</button>
+            <div id="trace-controls" class="flex items-center gap-1">
+              <button id="btn-step-prev" type="button" class="ember-btn-secondary px-2 py-0.5 rounded-md text-[11px]">上一步</button>
+              <span id="step-indicator" class="font-mono tabular-nums text-[11px] text-[#8e8e98] px-1"></span>
+              <button id="btn-step-next" type="button" class="ember-btn-secondary px-2 py-0.5 rounded-md text-[11px]">下一步</button>
+              <button id="btn-step-all" type="button" class="ember-btn-secondary px-2 py-0.5 rounded-md text-[11px] text-[#f4f4f6]">全部</button>
             </div>
 
             <div id="log-controls" class="hidden">
-              <button id="btn-clear-log" type="button" class="text-[11px] text-[#6e6e78] hover:text-[#e4e4ec] transition">清空日志</button>
+              <button id="btn-clear-log" type="button" class="text-[11px] text-[#6e6e78] hover:text-[#e4e4ec] transition">清空</button>
             </div>
           </div>
 
           <!-- Tab Panel: Trace -->
-          <div id="panel-trace" class="overflow-x-auto">
+          <div id="panel-trace" class="flex-1 min-h-0 overflow-auto">
             <table class="w-full text-xs border-collapse">
               <thead>
                 <tr class="border-b border-white/[0.06] text-[11px] font-medium text-[#6e6e78]">
-                  <th class="py-2.5 pl-5 pr-3 text-left font-medium whitespace-nowrap">步骤</th>
-                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">当前 Work</th>
-                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">Need ≤ Work 检查</th>
-                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">选中</th>
-                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">回收</th>
-                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">新 Work</th>
-                  <th class="py-2.5 pl-3 pr-5 text-left font-medium whitespace-nowrap">Finish</th>
+                  <th class="py-2 pl-4 pr-2 text-left font-medium whitespace-nowrap">步骤</th>
+                  <th class="py-2 px-2 text-left font-medium whitespace-nowrap">Work</th>
+                  <th class="py-2 px-2 text-left font-medium whitespace-nowrap">Need ≤ Work</th>
+                  <th class="py-2 px-2 text-left font-medium whitespace-nowrap">选中</th>
+                  <th class="py-2 px-2 text-left font-medium whitespace-nowrap">回收</th>
+                  <th class="py-2 px-2 text-left font-medium whitespace-nowrap">新 Work</th>
+                  <th class="py-2 pl-2 pr-4 text-left font-medium whitespace-nowrap">Finish</th>
                 </tr>
               </thead>
               <tbody id="trace-tbody" class="divide-y divide-white/[0.05]"></tbody>
@@ -513,28 +501,28 @@
           </div>
 
           <!-- Tab Panel: Log -->
-          <div id="panel-log" class="hidden p-5 max-h-72 overflow-y-auto">
-            <div id="log-list" class="space-y-2 text-xs"></div>
+          <div id="panel-log" class="hidden flex-1 min-h-0 overflow-y-auto px-4 py-3">
+            <div id="log-list" class="space-y-1.5 text-xs"></div>
           </div>
 
           <!-- Tab Panel: Rules -->
-          <div id="panel-rules" class="hidden p-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#8e8e98] leading-relaxed">
-              <div class="space-y-1">
-                <div class="font-medium text-[#e4e4ec]">实验范围与守恒</div>
-                <p>4 个进程（P0–P3）、3 类不可抢占可重复使用资源（A, B, C），任意时刻满足 <span class="font-mono text-[#c8c8d2]">∑Allocation + Available = Total</span> 且 <span class="font-mono text-[#c8c8d2]">Need = Max - Allocation ≥ 0</span>。</p>
+          <div id="panel-rules" class="hidden flex-1 min-h-0 overflow-y-auto p-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#8e8e98] leading-relaxed">
+              <div class="space-y-0.5">
+                <div class="font-medium text-[#e4e4ec]">范围与守恒</div>
+                <p>4 进程 × 3 资源（无抢占、可重复使用），满足 <span class="font-mono text-[#c8c8d2]">∑Alloc + Avail = Total</span>。</p>
               </div>
-              <div class="space-y-1">
+              <div class="space-y-0.5">
                 <div class="font-medium text-[#e4e4ec]">安全性判定</div>
-                <p>基于最大需求最坏假设，每轮按进程号 <span class="font-mono text-[#c8c8d2]">P0 → P3</span> 顺序选中首个满足 <span class="font-mono text-[#c8c8d2]">Need ≤ Work</span> 的未完成进程。</p>
+                <p>基于最大需求最坏假设，按 <span class="font-mono text-[#c8c8d2]">P0 → P3</span> 选首个 <span class="font-mono text-[#c8c8d2]">Need ≤ Work</span>。</p>
               </div>
-              <div class="space-y-1">
+              <div class="space-y-0.5">
                 <div class="font-medium text-[#e4e4ec]">实际死锁判定</div>
-                <p>独立检查 <span class="font-mono text-[#c8c8d2]">Actual Request</span>——仅当存在未满足的阻塞进程，且所有可推进进程释放后仍无法唤醒阻塞集合时，才判定为实际死锁。</p>
+                <p>独立检查 <span class="font-mono text-[#c8c8d2]">Actual Request</span>；不安全 ≠ 已死锁。</p>
               </div>
-              <div class="space-y-1">
-                <div class="font-medium text-[#e4e4ec]">模拟边界声明</div>
-                <p>本页面在浏览器内存中执行离散状态模拟，用于教学验证与轨迹核对，不含真实操作系统内核调度。</p>
+              <div class="space-y-0.5">
+                <div class="font-medium text-[#e4e4ec]">模拟边界</div>
+                <p>浏览器内存离散状态模拟，不含真实内核调度。</p>
               </div>
             </div>
           </div>
@@ -842,9 +830,9 @@
       state.activeTab = tab;
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         if (btn.dataset.tab === tab) {
-          btn.className = "tab-btn ember-seg-active px-3 py-1.5 rounded-md text-xs font-medium transition";
+          btn.className = "tab-btn ember-seg-active px-2.5 py-1 rounded-md text-xs font-medium transition";
         } else {
-          btn.className = "tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#8e8e98] hover:text-[#e4e4ec] transition border border-transparent";
+          btn.className = "tab-btn px-2.5 py-1 rounded-md text-xs font-medium text-[#8e8e98] hover:text-[#e4e4ec] transition border border-transparent";
         }
       });
       document.getElementById("panel-trace").classList.toggle("hidden", tab !== "trace");
@@ -863,9 +851,9 @@
       [1, 2, 3].forEach((n) => {
         const btn = document.getElementById(`btn-preset-${n}`);
         if (state.activePreset === n) {
-          btn.className = "preset-btn ember-seg-active w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition";
+          btn.className = "preset-btn ember-seg-active w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition";
         } else {
-          btn.className = "preset-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]";
+          btn.className = "preset-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]";
         }
       });
 
@@ -901,20 +889,20 @@
         dotSafety.className = "ember-dot dot-zinc";
         labelSafety.textContent = "无法检查";
         labelSafety.className = "text-[#8e8e98]";
-        document.getElementById("safety-headline").textContent = "输入存在非法数值";
+        document.getElementById("safety-headline").textContent = "输入非法";
         document.getElementById("safety-detail").textContent = safety.stopReason;
       } else if (safety.safe) {
         dotSafety.className = "ember-dot dot-emerald";
         labelSafety.textContent = "安全 Safe";
         labelSafety.className = "text-[#34d399]";
         document.getElementById("safety-headline").textContent = safety.sequence.join(" → ") || "全部已结束";
-        document.getElementById("safety-detail").textContent = `最坏情况下仍可按该序列完成并回收至 ${vecStr(state.total)}。`;
+        document.getElementById("safety-detail").textContent = `回收至 ${vecStr(state.total)}`;
       } else {
         dotSafety.className = "ember-dot dot-amber";
         labelSafety.textContent = "不安全 Unsafe";
         labelSafety.className = "text-[#fbbf24]";
         document.getElementById("safety-headline").textContent = "无安全序列";
-        document.getElementById("safety-detail").textContent = safety.stopReason;
+        document.getElementById("safety-detail").textContent = `第 ${safety.steps.length} 步停止`;
       }
 
       // Deadlock Card
@@ -924,20 +912,20 @@
         dotDl.className = "ember-dot dot-zinc";
         labelDl.textContent = "无法检测";
         labelDl.className = "text-[#8e8e98]";
-        document.getElementById("deadlock-headline").textContent = "输入存在非法数值";
+        document.getElementById("deadlock-headline").textContent = "输入非法";
         document.getElementById("deadlock-detail").textContent = deadlock.summary;
       } else if (deadlock.deadlocked) {
         dotDl.className = "ember-dot dot-rose";
         labelDl.textContent = "已死锁 Deadlock";
         labelDl.className = "text-[#f43f5e]";
-        document.getElementById("deadlock-headline").textContent = `阻塞进程：${deadlock.blockedIds.join("、")}`;
-        document.getElementById("deadlock-detail").textContent = deadlock.summary;
+        document.getElementById("deadlock-headline").textContent = deadlock.blockedIds.join("、");
+        document.getElementById("deadlock-detail").textContent = "请求均超 Available";
       } else {
         dotDl.className = "ember-dot dot-sky";
         labelDl.textContent = "未死锁 Active";
         labelDl.className = "text-[#38bdf8]";
-        document.getElementById("deadlock-headline").textContent = safety.safe ? "无阻塞僵局" : "不安全，但当前未死锁";
-        document.getElementById("deadlock-detail").textContent = deadlock.summary;
+        document.getElementById("deadlock-headline").textContent = safety.safe ? "无阻塞僵局" : "不安全但未死锁";
+        document.getElementById("deadlock-detail").textContent = deadlock.runnableIds.length ? `可推进 ${deadlock.runnableIds.join("→")}` : "已全部释放";
       }
 
       // Resource Matrix
@@ -970,15 +958,15 @@
 
         return `
           <tr class="transition hover:bg-white/[0.018] ${p.released ? "opacity-50" : ""}">
-            <td class="py-3 pl-5 pr-3 font-mono font-semibold text-[#f4f4f6] whitespace-nowrap">${p.id}</td>
-            <td class="py-3 px-2 text-center whitespace-nowrap">${renderTriplet("alloc", p.alloc, p.released)}</td>
-            <td class="py-3 px-2 text-center whitespace-nowrap">${renderTriplet("max", p.max, p.released)}</td>
-            <td class="py-3 px-2 text-center font-mono tabular-nums whitespace-nowrap ${need.some((x) => x < 0) ? "text-[#f43f5e]" : "text-[#d4d4dc]"}">${vecStr(need)}</td>
-            <td class="py-3 px-2 text-center whitespace-nowrap">${renderTriplet("req", p.req, p.released)}</td>
-            <td class="py-3 px-3 whitespace-nowrap">${statusHtml}</td>
-            <td class="py-3 pl-2 pr-5 text-right whitespace-nowrap">
+            <td class="py-2 pl-4 pr-2 font-mono font-semibold text-[#f4f4f6] whitespace-nowrap">${p.id}</td>
+            <td class="py-2 px-2 text-center whitespace-nowrap">${renderTriplet("alloc", p.alloc, p.released)}</td>
+            <td class="py-2 px-2 text-center whitespace-nowrap">${renderTriplet("max", p.max, p.released)}</td>
+            <td class="py-2 px-2 text-center font-mono tabular-nums whitespace-nowrap ${need.some((x) => x < 0) ? "text-[#f43f5e]" : "text-[#d4d4dc]"}">${vecStr(need)}</td>
+            <td class="py-2 px-2 text-center whitespace-nowrap">${renderTriplet("req", p.req, p.released)}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${statusHtml}</td>
+            <td class="py-2 pl-2 pr-4 text-right whitespace-nowrap">
               <button type="button" data-release="${idx}" ${p.released ? "disabled" : ""}
-                class="release-btn ember-btn-secondary px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap">
+                class="release-btn ember-btn-secondary px-2 py-0.5 rounded-md text-[11px] font-medium whitespace-nowrap">
                 ${p.released ? "已结束" : "释放"}
               </button>
             </td>
@@ -998,12 +986,12 @@
       } else {
         traceBody.innerHTML = safety.steps.slice(0, state.visibleSteps).map((s) => {
           const checksHtml = s.checks.map((c) => `
-            <span class="inline-flex items-center gap-1 mr-1.5 mb-0.5 px-1.5 py-0.5 rounded font-mono text-[10px] border ${
+            <span class="inline-flex items-center mr-1 px-1.5 py-0.5 rounded font-mono text-[10px] border whitespace-nowrap ${
               c.ok
                 ? "bg-[#34d399]/[0.08] text-[#34d399] border-[#34d399]/20"
                 : "bg-white/[0.025] text-[#6e6e78] border-white/[0.05]"
             }">
-              ${c.id}:${vecStr(c.need)} ${c.ok ? "✓" : "×"}
+              ${c.id}:${c.need.join(",")}${c.ok ? " ✓" : " ×"}
             </span>
           `).join("");
           const finishHtml = s.finish.map((f, i) => `
@@ -1011,13 +999,13 @@
           `).join("");
           return `
             <tr class="${s.failed ? "bg-[#fbbf24]/[0.04]" : "hover:bg-white/[0.015]"}">
-              <td class="py-3 pl-5 pr-3 font-mono text-[#8e8e98] whitespace-nowrap">0${s.step}</td>
-              <td class="py-3 px-3 font-mono tabular-nums text-[#e4e4ec] whitespace-nowrap">${vecStr(s.workBefore)}</td>
-              <td class="py-3 px-3">${checksHtml}</td>
-              <td class="py-3 px-3 font-mono font-semibold whitespace-nowrap ${s.failed ? "text-[#fbbf24]" : "text-[#f4f4f6]"}">${s.chosen || "停止"}</td>
-              <td class="py-3 px-3 font-mono tabular-nums text-[#8e8e98] whitespace-nowrap">${s.reclaim ? "+" + vecStr(s.reclaim) : "—"}</td>
-              <td class="py-3 px-3 font-mono tabular-nums font-medium whitespace-nowrap ${s.failed ? "text-[#fbbf24]" : "text-[#f4f4f6]"}">${vecStr(s.workAfter)}</td>
-              <td class="py-3 pl-3 pr-5 whitespace-nowrap">${finishHtml}</td>
+              <td class="py-2 pl-4 pr-2 font-mono text-[#8e8e98] whitespace-nowrap">0${s.step}</td>
+              <td class="py-2 px-2 font-mono tabular-nums text-[#e4e4ec] whitespace-nowrap">${vecStr(s.workBefore)}</td>
+              <td class="py-2 px-2 whitespace-nowrap">${checksHtml}</td>
+              <td class="py-2 px-2 font-mono font-semibold whitespace-nowrap ${s.failed ? "text-[#fbbf24]" : "text-[#f4f4f6]"}">${s.chosen || "停止"}</td>
+              <td class="py-2 px-2 font-mono tabular-nums text-[#8e8e98] whitespace-nowrap">${s.reclaim ? "+" + vecStr(s.reclaim) : "—"}</td>
+              <td class="py-2 px-2 font-mono tabular-nums font-medium whitespace-nowrap ${s.failed ? "text-[#fbbf24]" : "text-[#f4f4f6]"}">${vecStr(s.workAfter)}</td>
+              <td class="py-2 pl-2 pr-4 whitespace-nowrap">${finishHtml}</td>
             </tr>
           `;
         }).join("");
@@ -1056,9 +1044,11 @@
       const box = document.getElementById("dual-path-box");
       const dp = state.lastDualPath;
       if (!dp) {
-        box.innerHTML = `<div>点击「双路径对比推演」可在不修改当前矩阵的情况下，并列查看银行家检查（拒绝/回滚）与直接分配的差异。</div>`;
+        box.classList.add("hidden");
+        box.innerHTML = "";
         return;
       }
+      box.classList.remove("hidden");
       if (dp.error) {
         box.innerHTML = `<div class="text-[#f43f5e]">${dp.error}</div>`;
         return;
