@@ -1,0 +1,276 @@
+{
+  "group": "第24组",
+  "topic": "题目四：资源分配安全性与死锁状态辨析",
+  "caseName": "案例二扩展：P0释放资源后恢复安全状态",
+  "total": [
+    7,
+    5,
+    6
+  ],
+  "sumAllocation": [
+    4,
+    2,
+    4
+  ],
+  "available": [
+    3,
+    3,
+    2
+  ],
+  "processes": [
+    {
+      "id": "P0",
+      "alloc": [
+        0,
+        0,
+        0
+      ],
+      "max": [
+        4,
+        3,
+        2
+      ],
+      "req": [
+        0,
+        0,
+        0
+      ],
+      "released": true,
+      "need": [
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "P1",
+      "alloc": [
+        2,
+        0,
+        1
+      ],
+      "max": [
+        3,
+        2,
+        2
+      ],
+      "req": [
+        1,
+        0,
+        1
+      ],
+      "released": false,
+      "need": [
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "P2",
+      "alloc": [
+        1,
+        2,
+        2
+      ],
+      "max": [
+        3,
+        3,
+        4
+      ],
+      "req": [
+        0,
+        0,
+        0
+      ],
+      "released": false,
+      "need": [
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "P3",
+      "alloc": [
+        1,
+        0,
+        1
+      ],
+      "max": [
+        4,
+        2,
+        3
+      ],
+      "req": [
+        0,
+        0,
+        0
+      ],
+      "released": false,
+      "need": [
+        3,
+        2,
+        2
+      ]
+    }
+  ],
+  "safetyResult": {
+    "safe": true,
+    "sequence": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "workBefore": [
+          3,
+          3,
+          2
+        ],
+        "checks": [
+          {
+            "id": "P1",
+            "need": [
+              1,
+              2,
+              1
+            ],
+            "ok": true
+          },
+          {
+            "id": "P2",
+            "need": [
+              2,
+              1,
+              2
+            ],
+            "ok": true
+          },
+          {
+            "id": "P3",
+            "need": [
+              3,
+              2,
+              2
+            ],
+            "ok": true
+          }
+        ],
+        "chosen": "P1",
+        "reclaim": [
+          2,
+          0,
+          1
+        ],
+        "workAfter": [
+          5,
+          3,
+          3
+        ],
+        "finish": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "failed": false
+      },
+      {
+        "step": 2,
+        "workBefore": [
+          5,
+          3,
+          3
+        ],
+        "checks": [
+          {
+            "id": "P2",
+            "need": [
+              2,
+              1,
+              2
+            ],
+            "ok": true
+          },
+          {
+            "id": "P3",
+            "need": [
+              3,
+              2,
+              2
+            ],
+            "ok": true
+          }
+        ],
+        "chosen": "P2",
+        "reclaim": [
+          1,
+          2,
+          2
+        ],
+        "workAfter": [
+          6,
+          5,
+          5
+        ],
+        "finish": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "failed": false
+      },
+      {
+        "step": 3,
+        "workBefore": [
+          6,
+          5,
+          5
+        ],
+        "checks": [
+          {
+            "id": "P3",
+            "need": [
+              3,
+              2,
+              2
+            ],
+            "ok": true
+          }
+        ],
+        "chosen": "P3",
+        "reclaim": [
+          1,
+          0,
+          1
+        ],
+        "workAfter": [
+          7,
+          5,
+          6
+        ],
+        "finish": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "failed": false
+      }
+    ],
+    "stopReason": ""
+  },
+  "deadlockResult": {
+    "deadlocked": false,
+    "blockedIds": [],
+    "runnableIds": [
+      "P1",
+      "P2",
+      "P3"
+    ]
+  }
+}
