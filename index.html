@@ -1,250 +1,547 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>资源分配安全性与死锁状态辨析 · 银行家算法交互实验台</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>资源分配安全性与死锁辨析 · 银行家算法实验台</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              base: '#08080a',
+              rail: '#0c0c0e',
+              surface: '#0e0e11',
+              elevated: '#141418',
+              pill: '#1a1a1f',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    :root {
+      color-scheme: dark;
     }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #08080a;
+      color: #f4f4f6;
+      font-family: 'Inter', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
-    input[type="number"] {
+    input[type='number'] {
       -moz-appearance: textfield;
     }
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Ember Obsidian Surface with 1px top specular highlight */
+    .ember-surface {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, rgba(255, 255, 255, 0.002) 100%), #0e0e11;
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.055),
+        0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Recessed obsidian wells for inputs & selects */
+    .ember-recessed {
+      background: linear-gradient(180deg, #111114 0%, #0d0d10 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+    .ember-recessed:hover {
+      border-color: rgba(255, 255, 255, 0.13);
+    }
+    .ember-recessed:focus,
+    .ember-recessed:focus-within {
+      border-color: rgba(255, 255, 255, 0.28);
+      outline: none;
+    }
+
+    /* Inline quiet cell inputs in the matrix table */
+    .cell-input {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: #e4e4ec;
+      transition: all 140ms ease;
+    }
+    .cell-input:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.09);
+    }
+    .cell-input:focus:not(:disabled) {
+      background: #121216;
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #f4f4f6;
+      outline: none;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+    .cell-input:disabled {
+      color: #52525b;
+      cursor: not-allowed;
+    }
+
+    /* Segmented control active pill */
+    .ember-seg-active {
+      background: linear-gradient(180deg, #212126 0%, #1a1a1f 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 2px 8px rgba(0, 0, 0, 0.38);
+      color: #f4f4f6;
+    }
+
+    /* Dark-chrome primary CTA */
+    .ember-btn-primary {
+      background: linear-gradient(180deg, #26262c 0%, #18181d 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 6px 18px rgba(0, 0, 0, 0.48);
+      color: #f4f4f6;
+      transition: all 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ember-btn-primary:hover {
+      background: linear-gradient(180deg, #2e2e36 0%, #1e1e24 100%);
+      border-color: rgba(255, 255, 255, 0.26);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 8px 22px rgba(0, 0, 0, 0.56);
+    }
+    .ember-btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    /* Secondary ghost button */
+    .ember-btn-secondary {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      color: #d4d4dc;
+      transition: all 150ms ease;
+    }
+    .ember-btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #f4f4f6;
+    }
+    .ember-btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Keycap badge */
+    .ember-kbd {
+      background: linear-gradient(180deg, #222227 0%, #18181c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Glowing 7px semantic status dot */
+    .ember-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .dot-emerald {
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+    }
+    .dot-amber {
+      background: #fbbf24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+    }
+    .dot-rose {
+      background: #f43f5e;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.65);
+    }
+    .dot-sky {
+      background: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
+    .dot-zinc {
+      background: #6e6e78;
+    }
+
+    /* Native dark select */
+    select.ember-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: #101013;
+      color: #f4f4f6;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238e8e98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      padding-right: 26px;
+    }
+    select.ember-select option {
+      background-color: #121215;
+      color: #f4f4f6;
+    }
+
+    /* Frosted glass toast */
+    .ember-toast {
+      background: rgba(16, 16, 20, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
-  <!-- Toast notification -->
-  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-md rounded-xl px-4 py-3 text-sm font-medium shadow-lg border transition-all"></div>
 
-  <!-- Top Navigation / Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">OS</div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">资源分配安全性与死锁状态辨析</h1>
-          <p class="text-xs text-slate-500">操作系统原理课内实践 · 第24组 · 题目四（银行家算法交互实验台）</p>
+<body class="bg-[#08080a] text-[#f4f4f6] min-h-screen selection:bg-white/15 selection:text-white">
+  <!-- Subtle Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl px-3.5 py-2.5 text-xs font-medium ember-toast flex items-center gap-2.5 transition-opacity">
+    <span id="toast-dot" class="ember-dot dot-zinc"></span>
+    <span id="toast-text" class="text-[#e4e4ec]"></span>
+  </div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- ==================================================================
+         LEFT CONTROL RAIL (310px, Obsidian Matte #0c0c0e)
+         ================================================================== -->
+    <aside class="w-full lg:w-[310px] xl:w-[320px] shrink-0 bg-[#0c0c0e] border-b lg:border-b-0 lg:border-r border-white/[0.07] flex flex-col">
+      <!-- Brand Header -->
+      <div class="h-14 px-5 flex items-center justify-between border-b border-white/[0.06]">
+        <div class="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-[#f4f4f6] shrink-0">
+            <rect x="3" y="3" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.6" />
+            <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.55" />
+            <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.55" />
+            <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.9" />
+          </svg>
+          <span class="text-sm font-semibold tracking-tight text-[#f4f4f6]">Banker's Lab</span>
         </div>
+        <span class="text-[11px] font-mono text-[#6e6e78]">G24 · T4</span>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-preset-1" type="button" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition">案例一：安全状态</button>
-        <button id="btn-preset-2" type="button" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition">案例二：不安全未死锁</button>
-        <button id="btn-preset-3" type="button" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition">案例三：实际已死锁</button>
-        <button id="btn-reset" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">重置</button>
-        <button id="btn-export" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">导出 JSON 证据</button>
-      </div>
-    </div>
-  </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
-    <!-- Independent Status Cards (Strictly separates Safety vs Actual Deadlock) -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <!-- Card 1: Safety Status -->
-      <div id="card-safety" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold tracking-wide text-slate-500">安全性判定（基于 Max / Need 假设）</span>
-            <span id="badge-safety" class="px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap"></span>
+      <!-- Rail Controls -->
+      <div class="p-5 space-y-6 flex-1 flex flex-col">
+        <!-- 1. Preset Scenarios -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-medium uppercase tracking-[0.08em] text-[#6e6e78]">基准案例</label>
+            <button id="btn-reset" type="button" class="text-[11px] text-[#8e8e98] hover:text-[#f4f4f6] transition">重置当前</button>
           </div>
-          <div id="safety-headline" class="text-base font-bold text-slate-900 mb-1"></div>
-          <p id="safety-detail" class="text-xs text-slate-600 leading-relaxed"></p>
-        </div>
-        <div class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
-          依据：假设未来各进程都可能索要全部剩余 <span class="mono font-semibold text-slate-700">Need</span>，按 P0→P3 扫描寻找安全序列。
-        </div>
-      </div>
-
-      <!-- Card 2: Actual Deadlock Status -->
-      <div id="card-deadlock" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold tracking-wide text-slate-500">实际死锁判定（基于当前实际等待）</span>
-            <span id="badge-deadlock" class="px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap"></span>
+          <div class="space-y-1 p-1 rounded-xl bg-[#09090b] border border-white/[0.06]">
+            <button id="btn-preset-1" type="button" class="preset-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]">
+              <span class="flex items-center gap-2"><span class="ember-dot dot-emerald"></span>案例一 · 安全状态</span>
+              <span class="font-mono text-[10px] text-[#6e6e78]">2,2,2</span>
+            </button>
+            <button id="btn-preset-2" type="button" class="preset-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]">
+              <span class="flex items-center gap-2"><span class="ember-dot dot-amber"></span>案例二 · 不安全未死锁</span>
+              <span class="font-mono text-[10px] text-[#6e6e78]">1,1,1</span>
+            </button>
+            <button id="btn-preset-3" type="button" class="preset-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]">
+              <span class="flex items-center gap-2"><span class="ember-dot dot-rose"></span>案例三 · 实际已死锁</span>
+              <span class="font-mono text-[10px] text-[#6e6e78]">1,1,1</span>
+            </button>
           </div>
-          <div id="deadlock-headline" class="text-base font-bold text-slate-900 mb-1"></div>
-          <p id="deadlock-detail" class="text-xs text-slate-600 leading-relaxed"></p>
-        </div>
-        <div class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
-          依据：独立检查 <span class="mono font-semibold text-slate-700">Actual Request</span> 阻塞情况；<strong class="text-slate-700">“不安全”不等于“已死锁”</strong>。
-        </div>
-      </div>
+        </section>
 
-      <!-- Card 3: Resource Conservation -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold tracking-wide text-slate-500">资源总量与守恒校验</span>
-            <span id="badge-conservation" class="px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap"></span>
+        <div class="h-px bg-white/[0.06]"></div>
+
+        <!-- 2. System Total & Conservation -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-medium uppercase tracking-[0.08em] text-[#6e6e78]">系统总量 Total</label>
+            <span id="badge-conservation" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#8e8e98]">
+              <span id="dot-conservation" class="ember-dot dot-emerald"></span>
+              <span id="text-conservation">守恒</span>
+            </span>
           </div>
-          <div class="grid grid-cols-3 gap-2 my-2">
-            <div class="bg-slate-50 rounded-xl p-2 border border-slate-100 text-center">
-              <div class="text-[11px] text-slate-500 mb-1">资源 A 总量</div>
-              <input id="total-0" type="number" min="0" max="99" class="total-input w-12 text-center mono font-bold text-sm bg-white border border-slate-300 rounded-md py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <div class="grid grid-cols-3 gap-2">
+            <div class="ember-recessed rounded-lg px-2.5 py-2 flex items-center justify-between">
+              <span class="text-[11px] font-mono text-[#6e6e78]">A</span>
+              <input id="total-0" type="number" min="0" max="99" class="total-input w-10 text-right font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none" />
             </div>
-            <div class="bg-slate-50 rounded-xl p-2 border border-slate-100 text-center">
-              <div class="text-[11px] text-slate-500 mb-1">资源 B 总量</div>
-              <input id="total-1" type="number" min="0" max="99" class="total-input w-12 text-center mono font-bold text-sm bg-white border border-slate-300 rounded-md py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="ember-recessed rounded-lg px-2.5 py-2 flex items-center justify-between">
+              <span class="text-[11px] font-mono text-[#6e6e78]">B</span>
+              <input id="total-1" type="number" min="0" max="99" class="total-input w-10 text-right font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none" />
             </div>
-            <div class="bg-slate-50 rounded-xl p-2 border border-slate-100 text-center">
-              <div class="text-[11px] text-slate-500 mb-1">资源 C 总量</div>
-              <input id="total-2" type="number" min="0" max="99" class="total-input w-12 text-center mono font-bold text-sm bg-white border border-slate-300 rounded-md py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="ember-recessed rounded-lg px-2.5 py-2 flex items-center justify-between">
+              <span class="text-[11px] font-mono text-[#6e6e78]">C</span>
+              <input id="total-2" type="number" min="0" max="99" class="total-input w-10 text-right font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none" />
             </div>
           </div>
-          <div class="flex items-center justify-between text-xs mt-2 px-1">
-            <span class="text-slate-600">已分配 ∑Alloc：<strong id="sum-alloc-display" class="mono text-slate-900"></strong></span>
-            <span class="text-slate-600">可用 Available：<strong id="avail-display" class="mono text-indigo-700"></strong></span>
+          <div class="flex items-center justify-between text-[11px] px-0.5 pt-0.5">
+            <span class="text-[#6e6e78]">已分配 <span id="sum-alloc-display" class="font-mono tabular-nums text-[#c8c8d2] ml-1"></span></span>
+            <span class="text-[#6e6e78]">可用 <span id="avail-display" class="font-mono tabular-nums text-[#f4f4f6] font-semibold ml-1"></span></span>
           </div>
-        </div>
-        <div id="conservation-msg" class="mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-slate-500"></div>
-      </div>
-    </section>
+          <p id="conservation-error" class="hidden text-[11px] text-[#f43f5e] leading-snug"></p>
+        </section>
 
-    <!-- Main Interactive Workspace: Left Resource Table (8 cols) + Right Request & Dual-Path (4 cols) -->
-    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-      <!-- Editable Resource Matrix -->
-      <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+        <div class="h-px bg-white/[0.06]"></div>
+
+        <!-- 3. Request & Dual-Path Runner -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-medium uppercase tracking-[0.08em] text-[#6e6e78]">请求与双路径推演</label>
+            <button id="btn-fill-benchmark" type="button" class="text-[10px] font-mono px-1.5 py-0.5 rounded ember-kbd text-[#c8c8d2] hover:text-white transition">
+              P0(1,1,1)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5">
+            <select id="req-pid" class="ember-recessed ember-select rounded-lg px-2 py-2 text-xs font-mono font-medium">
+              <option value="0">P0</option>
+              <option value="1">P1</option>
+              <option value="2">P2</option>
+              <option value="3">P3</option>
+            </select>
+            <div class="ember-recessed rounded-lg px-2 py-1.5 flex flex-col">
+              <span class="text-[9px] font-mono text-[#6e6e78] leading-none">A</span>
+              <input id="req-0" type="number" min="0" max="99" value="1" class="w-full font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none mt-0.5" />
+            </div>
+            <div class="ember-recessed rounded-lg px-2 py-1.5 flex flex-col">
+              <span class="text-[9px] font-mono text-[#6e6e78] leading-none">B</span>
+              <input id="req-1" type="number" min="0" max="99" value="1" class="w-full font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none mt-0.5" />
+            </div>
+            <div class="ember-recessed rounded-lg px-2 py-1.5 flex flex-col">
+              <span class="text-[9px] font-mono text-[#6e6e78] leading-none">C</span>
+              <input id="req-2" type="number" min="0" max="99" value="1" class="w-full font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none mt-0.5" />
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-0.5">
+            <button id="btn-compare" type="button" class="ember-btn-primary w-full py-2 px-3 rounded-lg text-xs font-medium">
+              双路径对比推演
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-apply-banker" type="button" class="ember-btn-secondary py-1.5 px-2 rounded-lg text-[11px] font-medium">
+                银行家执行
+              </button>
+              <button id="btn-apply-direct" type="button" class="ember-btn-secondary py-1.5 px-2 rounded-lg text-[11px] font-medium">
+                直接分配
+              </button>
+            </div>
+          </div>
+
+          <!-- Dual-Path Result Preview -->
+          <div id="dual-path-box" class="rounded-xl bg-[#09090b] border border-white/[0.06] p-3 text-[11px] leading-relaxed space-y-2 text-[#8e8e98]">
+            <div>点击「双路径对比推演」可在不修改当前矩阵的情况下，并列查看银行家检查（拒绝/回滚）与直接分配的差异。</div>
+          </div>
+        </section>
+
+        <!-- Bottom Export -->
+        <div class="mt-auto pt-4 border-t border-white/[0.06]">
+          <button id="btn-export" type="button" class="ember-btn-secondary w-full py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-2">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            导出 JSON 证据
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================================================================
+         MAIN WORKSPACE (Obsidian Base #08080a, generous whitespace)
+         ================================================================== -->
+    <main class="flex-1 min-w-0 bg-[#08080a]">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 py-6 lg:py-8 space-y-6">
+        <!-- Page Header -->
+        <header class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">资源分配与当前实际等待表（点击数字可直接修改）</h2>
-            <p class="text-xs text-slate-500">修改 Max 可验证“仅改最大需求是否改变安全性而不立即死锁”；点击“释放”可观察状态恢复。</p>
+            <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[#f4f4f6]">资源分配安全性与死锁辨析</h1>
+            <p class="text-xs text-[#6e6e78] mt-1">
+              <span id="active-case-tag" class="text-[#c8c8d2]"></span>
+              <span class="mx-2 text-white/15">·</span>
+              浏览器内存离散模拟，按 P0 → P3 顺序扫描
+            </p>
           </div>
-          <span id="active-case-tag" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100 whitespace-nowrap"></span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">进程</th>
-                <th class="py-2.5 px-2 font-semibold text-center whitespace-nowrap">Allocation<br><span class="text-[10px] font-normal text-slate-400">A / B / C</span></th>
-                <th class="py-2.5 px-2 font-semibold text-center whitespace-nowrap">Max<br><span class="text-[10px] font-normal text-slate-400">A / B / C</span></th>
-                <th class="py-2.5 px-2 font-semibold text-center whitespace-nowrap">Need<br><span class="text-[10px] font-normal text-slate-400">Max - Alloc</span></th>
-                <th class="py-2.5 px-2 font-semibold text-center whitespace-nowrap">当前实际请求<br><span class="text-[10px] font-normal text-slate-400">Actual Request</span></th>
-                <th class="py-2.5 px-2 font-semibold text-center whitespace-nowrap">运行状态</th>
-                <th class="py-2.5 px-3 font-semibold text-center whitespace-nowrap">操作</th>
-              </tr>
-            </thead>
-            <tbody id="matrix-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
+        </header>
 
-      <!-- Resource Request & Dual-Path Comparison -->
-      <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col">
-        <div class="px-4 py-3.5 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-bold text-slate-900">资源请求与双路径对比</h2>
-            <p class="text-xs text-slate-500">对比银行家检查与直接分配</p>
-          </div>
-          <button id="btn-fill-benchmark" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium transition whitespace-nowrap">填入 P0=(1,1,1)</button>
-        </div>
-
-        <div class="p-4 space-y-3.5 flex-1 flex flex-col justify-between">
-          <div class="space-y-3">
-            <div class="grid grid-cols-4 gap-2 items-end">
-              <div>
-                <label for="req-pid" class="block text-xs font-medium text-slate-600 mb-1">进程</label>
-                <select id="req-pid" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="0">P0</option>
-                  <option value="1">P1</option>
-                  <option value="2">P2</option>
-                  <option value="3">P3</option>
-                </select>
-              </div>
-              <div>
-                <label for="req-0" class="block text-xs font-medium text-slate-600 mb-1">请求 A</label>
-                <input id="req-0" type="number" min="0" max="99" value="1" class="w-full text-center mono rounded-lg border border-slate-300 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              </div>
-              <div>
-                <label for="req-1" class="block text-xs font-medium text-slate-600 mb-1">请求 B</label>
-                <input id="req-1" type="number" min="0" max="99" value="1" class="w-full text-center mono rounded-lg border border-slate-300 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              </div>
-              <div>
-                <label for="req-2" class="block text-xs font-medium text-slate-600 mb-1">请求 C</label>
-                <input id="req-2" type="number" min="0" max="99" value="1" class="w-full text-center mono rounded-lg border border-slate-300 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              </div>
+        <!-- Independent Status Cards (Safety vs Actual Deadlock) -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="ember-surface rounded-2xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[#8e8e98]">安全性判定 · <span class="font-mono text-[#6e6e78]">Max / Need</span></span>
+              <span id="badge-safety" class="inline-flex items-center gap-1.5 text-xs font-medium">
+                <span id="dot-safety" class="ember-dot dot-emerald"></span>
+                <span id="label-safety"></span>
+              </span>
             </div>
-
-            <div class="space-y-2">
-              <button id="btn-compare" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">双路径对比推演（不修改当前状态）</button>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="btn-apply-banker" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">按银行家算法执行</button>
-                <button id="btn-apply-direct" type="button" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition shadow-sm">按直接分配执行</button>
-              </div>
+            <div>
+              <div id="safety-headline" class="text-lg font-semibold tracking-tight text-[#f4f4f6] font-mono tabular-nums"></div>
+              <p id="safety-detail" class="text-xs text-[#8e8e98] mt-1.5 leading-relaxed"></p>
             </div>
           </div>
 
-          <!-- Dual-path comparison output -->
-          <div id="dual-path-box" class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-2">
-            <div class="font-semibold text-slate-700">双路径对比结果预览</div>
-            <p class="text-slate-500 leading-relaxed">点击上方“双路径对比推演”，将基于当前状态并列展示银行家算法（含试分配与回滚）与直接分配的逐步差异。</p>
+          <div class="ember-surface rounded-2xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[#8e8e98]">实际死锁判定 · <span class="font-mono text-[#6e6e78]">Actual Request</span></span>
+              <span id="badge-deadlock" class="inline-flex items-center gap-1.5 text-xs font-medium">
+                <span id="dot-deadlock" class="ember-dot dot-sky"></span>
+                <span id="label-deadlock"></span>
+              </span>
+            </div>
+            <div>
+              <div id="deadlock-headline" class="text-lg font-semibold tracking-tight text-[#f4f4f6]"></div>
+              <p id="deadlock-detail" class="text-xs text-[#8e8e98] mt-1.5 leading-relaxed"></p>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- Step-by-step Safety Check Trace -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold text-slate-900">安全性检查逐步轨迹（Safety Check Trace）</h2>
-          <p class="text-xs text-slate-500">支持逐步播放，便于课堂演示与人工核对表逐行对照</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btn-step-prev" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition">上一步</button>
-          <span id="step-indicator" class="text-xs mono font-semibold text-slate-600 px-1"></span>
-          <button id="btn-step-next" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition">下一步</button>
-          <button id="btn-step-all" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">显示全部</button>
-        </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs sm:text-sm text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">步骤</th>
-              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">当前 Work</th>
-              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">候选进程 Need ≤ Work 检查</th>
-              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">本步选中</th>
-              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">回收 Allocation</th>
-              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">更新后 Work</th>
-              <th class="py-2.5 px-3 font-semibold whitespace-nowrap">Finish 状态</th>
-            </tr>
-          </thead>
-          <tbody id="trace-tbody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
+        <!-- Editable Resource Matrix -->
+        <section class="ember-surface rounded-2xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-medium text-[#f4f4f6]">资源分配矩阵</h2>
+              <p class="text-[11px] text-[#6e6e78] mt-0.5">直接点击数字可编辑；修改 Max 验证安全性与死锁独立性</p>
+            </div>
+            <span class="text-[11px] font-mono text-[#6e6e78]">A / B / C</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-white/[0.06] text-[11px] font-medium text-[#6e6e78]">
+                  <th class="py-3 pl-5 pr-3 text-left font-medium whitespace-nowrap">进程</th>
+                  <th class="py-3 px-2 text-center font-medium whitespace-nowrap">Allocation</th>
+                  <th class="py-3 px-2 text-center font-medium whitespace-nowrap">Max</th>
+                  <th class="py-3 px-2 text-center font-medium whitespace-nowrap">Need</th>
+                  <th class="py-3 px-2 text-center font-medium whitespace-nowrap">Actual Request</th>
+                  <th class="py-3 px-3 text-left font-medium whitespace-nowrap">状态</th>
+                  <th class="py-3 pl-2 pr-5 text-right font-medium whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody id="matrix-tbody" class="divide-y divide-white/[0.05]"></tbody>
+            </table>
+          </div>
+        </section>
 
-    <!-- Bottom Grid: Operation Log + Model Rules -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-4 sm:px-5 py-3 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-900">实验操作与状态变更日志</h2>
-          <button id="btn-clear-log" type="button" class="text-xs text-slate-500 hover:text-slate-800 transition">清空日志</button>
-        </div>
-        <div id="log-list" class="p-4 max-h-56 overflow-y-auto space-y-2 text-xs"></div>
-      </div>
+        <!-- Bottom Tabbed Card (Trace / Log / Boundaries) -->
+        <section class="ember-surface rounded-2xl overflow-hidden">
+          <div class="px-5 py-3 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+            <!-- Segmented Tabs -->
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-[#09090b] border border-white/[0.06]" role="tablist">
+              <button type="button" data-tab="trace" class="tab-btn ember-seg-active px-3 py-1.5 rounded-md text-xs font-medium transition">
+                安全性轨迹
+              </button>
+              <button type="button" data-tab="log" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#8e8e98] hover:text-[#e4e4ec] transition border border-transparent">
+                操作日志 <span id="log-count" class="ml-1 font-mono text-[10px] text-[#6e6e78]">0</span>
+              </button>
+              <button type="button" data-tab="rules" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#8e8e98] hover:text-[#e4e4ec] transition border border-transparent">
+                模型边界
+              </button>
+            </div>
 
-      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-2.5">
-        <h2 class="text-sm font-bold text-slate-900">模型假设与实验边界说明</h2>
-        <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
-          <li><strong>实验范围</strong>：4 个进程（P0–P3）、3 类可重复使用资源（A, B, C），非负整数，无资源抢占与系统故障。</li>
-          <li><strong>安全性判定</strong>：基于最大需求假设（<span class="mono">Need = Max - Allocation</span>），每步按进程号 P0→P3 顺序选中首个满足 <span class="mono">Need ≤ Work</span> 的未完成进程。</li>
-          <li><strong>实际死锁判定</strong>：基于独立维护的 <span class="mono">Actual Request</span> 阻塞检测——仅当存在未满足的阻塞进程，且所有可推进进程释放资源后仍无法唤醒阻塞集合时，才判定为实际死锁。</li>
-          <li><strong>模拟说明</strong>：本网页在浏览器内存中执行离散状态模拟，用于教学验证与轨迹核对，不含真实操作系统内核调度。</li>
-        </ul>
+            <!-- Contextual controls for active tab -->
+            <div id="trace-controls" class="flex items-center gap-1.5">
+              <button id="btn-step-prev" type="button" class="ember-btn-secondary px-2.5 py-1 rounded-md text-[11px]">上一步</button>
+              <span id="step-indicator" class="font-mono tabular-nums text-[11px] text-[#8e8e98] px-1.5"></span>
+              <button id="btn-step-next" type="button" class="ember-btn-secondary px-2.5 py-1 rounded-md text-[11px]">下一步</button>
+              <button id="btn-step-all" type="button" class="ember-btn-secondary px-2.5 py-1 rounded-md text-[11px] text-[#f4f4f6]">全部</button>
+            </div>
+
+            <div id="log-controls" class="hidden">
+              <button id="btn-clear-log" type="button" class="text-[11px] text-[#6e6e78] hover:text-[#e4e4ec] transition">清空日志</button>
+            </div>
+          </div>
+
+          <!-- Tab Panel: Trace -->
+          <div id="panel-trace" class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-white/[0.06] text-[11px] font-medium text-[#6e6e78]">
+                  <th class="py-2.5 pl-5 pr-3 text-left font-medium whitespace-nowrap">步骤</th>
+                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">当前 Work</th>
+                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">Need ≤ Work 检查</th>
+                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">选中</th>
+                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">回收</th>
+                  <th class="py-2.5 px-3 text-left font-medium whitespace-nowrap">新 Work</th>
+                  <th class="py-2.5 pl-3 pr-5 text-left font-medium whitespace-nowrap">Finish</th>
+                </tr>
+              </thead>
+              <tbody id="trace-tbody" class="divide-y divide-white/[0.05]"></tbody>
+            </table>
+          </div>
+
+          <!-- Tab Panel: Log -->
+          <div id="panel-log" class="hidden p-5 max-h-72 overflow-y-auto">
+            <div id="log-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Tab Panel: Rules -->
+          <div id="panel-rules" class="hidden p-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#8e8e98] leading-relaxed">
+              <div class="space-y-1">
+                <div class="font-medium text-[#e4e4ec]">实验范围与守恒</div>
+                <p>4 个进程（P0–P3）、3 类不可抢占可重复使用资源（A, B, C），任意时刻满足 <span class="font-mono text-[#c8c8d2]">∑Allocation + Available = Total</span> 且 <span class="font-mono text-[#c8c8d2]">Need = Max - Allocation ≥ 0</span>。</p>
+              </div>
+              <div class="space-y-1">
+                <div class="font-medium text-[#e4e4ec]">安全性判定</div>
+                <p>基于最大需求最坏假设，每轮按进程号 <span class="font-mono text-[#c8c8d2]">P0 → P3</span> 顺序选中首个满足 <span class="font-mono text-[#c8c8d2]">Need ≤ Work</span> 的未完成进程。</p>
+              </div>
+              <div class="space-y-1">
+                <div class="font-medium text-[#e4e4ec]">实际死锁判定</div>
+                <p>独立检查 <span class="font-mono text-[#c8c8d2]">Actual Request</span>——仅当存在未满足的阻塞进程，且所有可推进进程释放后仍无法唤醒阻塞集合时，才判定为实际死锁。</p>
+              </div>
+              <div class="space-y-1">
+                <div class="font-medium text-[#e4e4ec]">模拟边界声明</div>
+                <p>本页面在浏览器内存中执行离散状态模拟，用于教学验证与轨迹核对，不含真实操作系统内核调度。</p>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
-  </main>
+    </main>
+  </div>
 
   <script>
     const PRESETS = {
@@ -285,6 +582,7 @@
 
     let state = {
       activePreset: 1,
+      activeTab: "trace",
       total: [7, 5, 6],
       processes: [],
       visibleSteps: 99,
@@ -310,22 +608,23 @@
 
     function showToast(msg, tone = "info") {
       const el = document.getElementById("toast");
-      const styles = {
-        info: "bg-slate-900 text-white border-slate-800",
-        success: "bg-emerald-600 text-white border-emerald-700",
-        warn: "bg-amber-500 text-white border-amber-600",
-        error: "bg-rose-600 text-white border-rose-700"
+      const dot = document.getElementById("toast-dot");
+      const text = document.getElementById("toast-text");
+      const dotMap = {
+        info: "ember-dot dot-sky",
+        success: "ember-dot dot-emerald",
+        warn: "ember-dot dot-amber",
+        error: "ember-dot dot-rose"
       };
-      el.className = `fixed top-4 right-4 z-50 max-w-md rounded-xl px-4 py-3 text-sm font-medium shadow-lg border transition-all ${styles[tone] || styles.info}`;
-      el.textContent = msg;
+      dot.className = dotMap[tone] || "ember-dot dot-zinc";
+      text.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.add("hidden"), 3600);
+      showToast._timer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
     function addLog(title, detail, badge = "INFO") {
-      const now = new Date();
-      const ts = now.toTimeString().slice(0, 8);
+      const ts = new Date().toTimeString().slice(0, 8);
       state.logs.unshift({ ts, badge, title, detail });
       if (state.logs.length > 50) state.logs.pop();
     }
@@ -355,7 +654,6 @@
       return { sumAlloc, available, needs, valid: errors.length === 0, errors };
     }
 
-    // Banker's Safety Algorithm (scans P0 -> P3 each step)
     function runSafetyCheck(total, processes) {
       const metrics = computeMetrics(total, processes);
       if (!metrics.valid) {
@@ -382,9 +680,7 @@
           const need = metrics.needs[i];
           const ok = vecLeq(need, work);
           checks.push({ id: processes[i].id, need: [...need], ok });
-          if (ok && chosenIdx === -1) {
-            chosenIdx = i;
-          }
+          if (ok && chosenIdx === -1) chosenIdx = i;
         }
 
         if (chosenIdx === -1) {
@@ -403,7 +699,7 @@
             invalid: false,
             sequence,
             steps,
-            stopReason: `第 ${stepNum} 步停止：当前 Work=${vecStr(work)}，没有任何未完成进程满足 Need ≤ Work。`
+            stopReason: `第 ${stepNum} 步停止：Work=${vecStr(work)} 无法满足任意未完成进程的 Need。`
           };
         }
 
@@ -425,16 +721,9 @@
         stepNum++;
       }
 
-      return {
-        safe: true,
-        invalid: false,
-        sequence,
-        steps,
-        stopReason: ""
-      };
+      return { safe: true, invalid: false, sequence, steps, stopReason: "" };
     }
 
-    // Independent Actual Deadlock Detection (based on Actual Request, NOT Max/Need)
     function runDeadlockDetection(total, processes) {
       const metrics = computeMetrics(total, processes);
       if (!metrics.valid) {
@@ -476,21 +765,21 @@
           invalid: false,
           blockedIds: deadlockedIds,
           runnableIds: progressed,
-          summary: `进程 ${deadlockedIds.join("、")} 的当前实际请求均超过可用资源 ${vecStr(metrics.available)}，且无其他可推进进程能释放足够资源打破僵局，已形成实际死锁。`
+          summary: `${deadlockedIds.join("、")} 的实际请求均超过 Available ${vecStr(metrics.available)}，无进程可推进释放资源。`
         };
       }
 
       const parts = [];
-      if (activeNoWait.length > 0) parts.push(`${activeNoWait.join("/")} 当前未阻塞等待`);
-      if (satisfiableWait.length > 0) parts.push(`${satisfiableWait.join("/")} 的实际请求 ≤ Available ${vecStr(metrics.available)} 可立即满足`);
-      if (parts.length === 0) parts.push("所有进程均已释放或可顺序推进");
+      if (activeNoWait.length > 0) parts.push(`${activeNoWait.join("/")} 未阻塞等待`);
+      if (satisfiableWait.length > 0) parts.push(`${satisfiableWait.join("/")} 的请求 ≤ ${vecStr(metrics.available)} 可满足`);
+      if (parts.length === 0) parts.push("全部进程已释放或可顺序推进");
 
       return {
         deadlocked: false,
         invalid: false,
         blockedIds: [],
         runnableIds: progressed,
-        summary: `${parts.join("，")}，系统存在可推进路径（${progressed.join(" → ") || "全部已结束"}），当前未发生死锁。`
+        summary: `${parts.join("，")}；可推进路径：${progressed.join(" → ") || "已结束"}。`
       };
     }
 
@@ -498,10 +787,10 @@
       const metrics = computeMetrics(state.total, state.processes);
       const p = state.processes[pid];
       if (!metrics.valid) {
-        return { error: `当前资源表存在非法数据（${metrics.errors[0]}），请先修正后再发起请求。` };
+        return { error: `资源表存在非法数据（${metrics.errors[0]}），请先修正。` };
       }
       if (p.released) {
-        return { error: `${p.id} 已经释放结束，请先重置案例或选择其他进程。` };
+        return { error: `${p.id} 已释放结束，请选择其他进程或重置案例。` };
       }
       const need = metrics.needs[pid];
       const avail = metrics.available;
@@ -546,7 +835,23 @@
       state.lastDualPath = null;
       addLog(`载入${preset.name}`, preset.desc, "PRESET");
       render();
-      showToast(`已载入 ${preset.name}`, "info");
+      showToast(`已载入 ${preset.name}`, num === 1 ? "success" : num === 2 ? "warn" : "error");
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        if (btn.dataset.tab === tab) {
+          btn.className = "tab-btn ember-seg-active px-3 py-1.5 rounded-md text-xs font-medium transition";
+        } else {
+          btn.className = "tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-[#8e8e98] hover:text-[#e4e4ec] transition border border-transparent";
+        }
+      });
+      document.getElementById("panel-trace").classList.toggle("hidden", tab !== "trace");
+      document.getElementById("panel-log").classList.toggle("hidden", tab !== "log");
+      document.getElementById("panel-rules").classList.toggle("hidden", tab !== "rules");
+      document.getElementById("trace-controls").classList.toggle("hidden", tab !== "trace");
+      document.getElementById("log-controls").classList.toggle("hidden", tab !== "log");
     }
 
     function render() {
@@ -554,82 +859,88 @@
       const safety = runSafetyCheck(state.total, state.processes);
       const deadlock = runDeadlockDetection(state.total, state.processes);
 
+      // Preset switcher active state
       [1, 2, 3].forEach((n) => {
         const btn = document.getElementById(`btn-preset-${n}`);
         if (state.activePreset === n) {
-          btn.className = "preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-indigo-600 bg-indigo-50 text-indigo-700 transition";
+          btn.className = "preset-btn ember-seg-active w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition";
         } else {
-          btn.className = "preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition";
+          btn.className = "preset-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition border border-transparent text-[#8e8e98] hover:text-[#e4e4ec]";
         }
       });
 
       document.getElementById("active-case-tag").textContent = PRESETS[state.activePreset]?.name || "自定义状态";
 
+      // Total & Conservation
       for (let i = 0; i < 3; i++) {
         const input = document.getElementById(`total-${i}`);
         if (document.activeElement !== input) input.value = state.total[i];
       }
       document.getElementById("sum-alloc-display").textContent = vecStr(metrics.sumAlloc);
       document.getElementById("avail-display").textContent = vecStr(metrics.available);
-      const badgeCons = document.getElementById("badge-conservation");
-      const msgCons = document.getElementById("conservation-msg");
+      const dotCons = document.getElementById("dot-conservation");
+      const textCons = document.getElementById("text-conservation");
+      const errCons = document.getElementById("conservation-error");
       if (metrics.valid) {
-        badgeCons.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap";
-        badgeCons.textContent = "守恒合法";
-        msgCons.textContent = `满足 ∑Alloc ${vecStr(metrics.sumAlloc)} + Available ${vecStr(metrics.available)} = Total ${vecStr(state.total)}`;
-        msgCons.className = "mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-emerald-700";
+        dotCons.className = "ember-dot dot-emerald";
+        textCons.textContent = "守恒合法";
+        textCons.className = "text-[#c8c8d2]";
+        errCons.classList.add("hidden");
       } else {
-        badgeCons.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 whitespace-nowrap";
-        badgeCons.textContent = "状态非法";
-        msgCons.textContent = metrics.errors.join("；");
-        msgCons.className = "mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-rose-600 font-medium";
+        dotCons.className = "ember-dot dot-rose";
+        textCons.textContent = "状态非法";
+        textCons.className = "text-[#f43f5e]";
+        errCons.textContent = metrics.errors.join("；");
+        errCons.classList.remove("hidden");
       }
 
-      const badgeSafety = document.getElementById("badge-safety");
-      const cardSafety = document.getElementById("card-safety");
+      // Safety Card
+      const dotSafety = document.getElementById("dot-safety");
+      const labelSafety = document.getElementById("label-safety");
       if (safety.invalid) {
-        badgeSafety.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700 whitespace-nowrap";
-        badgeSafety.textContent = "无法检查";
-        cardSafety.className = "bg-white rounded-2xl border border-slate-300 p-4 shadow-sm flex flex-col justify-between";
+        dotSafety.className = "ember-dot dot-zinc";
+        labelSafety.textContent = "无法检查";
+        labelSafety.className = "text-[#8e8e98]";
         document.getElementById("safety-headline").textContent = "输入存在非法数值";
         document.getElementById("safety-detail").textContent = safety.stopReason;
       } else if (safety.safe) {
-        badgeSafety.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap";
-        badgeSafety.textContent = "安全状态 Safe";
-        cardSafety.className = "bg-white rounded-2xl border-2 border-emerald-200 p-4 shadow-sm flex flex-col justify-between";
-        document.getElementById("safety-headline").textContent = `安全序列：${safety.sequence.join(" → ") || "全部已结束"}`;
-        document.getElementById("safety-detail").textContent = `在最坏情况下（各进程索要全部 Need），仍能按上述序列依次完成并回收全部资源至 ${vecStr(state.total)}。`;
+        dotSafety.className = "ember-dot dot-emerald";
+        labelSafety.textContent = "安全 Safe";
+        labelSafety.className = "text-[#34d399]";
+        document.getElementById("safety-headline").textContent = safety.sequence.join(" → ") || "全部已结束";
+        document.getElementById("safety-detail").textContent = `最坏情况下仍可按该序列完成并回收至 ${vecStr(state.total)}。`;
       } else {
-        badgeSafety.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 whitespace-nowrap";
-        badgeSafety.textContent = "不安全状态 Unsafe";
-        cardSafety.className = "bg-white rounded-2xl border-2 border-amber-200 p-4 shadow-sm flex flex-col justify-between";
-        document.getElementById("safety-headline").textContent = "无安全序列（存在死锁风险）";
+        dotSafety.className = "ember-dot dot-amber";
+        labelSafety.textContent = "不安全 Unsafe";
+        labelSafety.className = "text-[#fbbf24]";
+        document.getElementById("safety-headline").textContent = "无安全序列";
         document.getElementById("safety-detail").textContent = safety.stopReason;
       }
 
-      const badgeDl = document.getElementById("badge-deadlock");
-      const cardDl = document.getElementById("card-deadlock");
+      // Deadlock Card
+      const dotDl = document.getElementById("dot-deadlock");
+      const labelDl = document.getElementById("label-deadlock");
       if (deadlock.invalid) {
-        badgeDl.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700 whitespace-nowrap";
-        badgeDl.textContent = "无法检测";
-        cardDl.className = "bg-white rounded-2xl border border-slate-300 p-4 shadow-sm flex flex-col justify-between";
+        dotDl.className = "ember-dot dot-zinc";
+        labelDl.textContent = "无法检测";
+        labelDl.className = "text-[#8e8e98]";
         document.getElementById("deadlock-headline").textContent = "输入存在非法数值";
         document.getElementById("deadlock-detail").textContent = deadlock.summary;
       } else if (deadlock.deadlocked) {
-        badgeDl.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 whitespace-nowrap";
-        badgeDl.textContent = "实际已死锁 Deadlock";
-        cardDl.className = "bg-white rounded-2xl border-2 border-rose-300 p-4 shadow-sm flex flex-col justify-between";
+        dotDl.className = "ember-dot dot-rose";
+        labelDl.textContent = "已死锁 Deadlock";
+        labelDl.className = "text-[#f43f5e]";
         document.getElementById("deadlock-headline").textContent = `阻塞进程：${deadlock.blockedIds.join("、")}`;
         document.getElementById("deadlock-detail").textContent = deadlock.summary;
       } else {
-        badgeDl.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 whitespace-nowrap";
-        badgeDl.textContent = "当前未死锁 Active";
-        cardDl.className = "bg-white rounded-2xl border-2 border-sky-200 p-4 shadow-sm flex flex-col justify-between";
-        document.getElementById("deadlock-headline").textContent = safety.safe ? "运行正常，无阻塞僵局" : "虽处不安全状态，但当前尚未死锁";
+        dotDl.className = "ember-dot dot-sky";
+        labelDl.textContent = "未死锁 Active";
+        labelDl.className = "text-[#38bdf8]";
+        document.getElementById("deadlock-headline").textContent = safety.safe ? "无阻塞僵局" : "不安全，但当前未死锁";
         document.getElementById("deadlock-detail").textContent = deadlock.summary;
       }
 
-      // Matrix Table
+      // Resource Matrix
       const tbody = document.getElementById("matrix-tbody");
       tbody.innerHTML = state.processes.map((p, idx) => {
         const need = metrics.needs[idx];
@@ -637,45 +948,45 @@
         const hasWait = !p.released && !isZero(p.req);
         const waitSatisfiable = hasWait && metrics.valid && vecLeq(p.req, metrics.available);
 
-        let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">运行中</span>`;
+        let statusHtml = `<span class="inline-flex items-center gap-1.5 text-[11px] text-[#c8c8d2] whitespace-nowrap"><span class="ember-dot dot-emerald"></span>运行中</span>`;
         if (p.released) {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500 whitespace-nowrap">已释放</span>`;
+          statusHtml = `<span class="inline-flex items-center gap-1.5 text-[11px] text-[#6e6e78] whitespace-nowrap"><span class="ember-dot dot-zinc"></span>已释放</span>`;
         } else if (isBlocked) {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap">死锁阻塞</span>`;
+          statusHtml = `<span class="inline-flex items-center gap-1.5 text-[11px] text-[#f43f5e] whitespace-nowrap"><span class="ember-dot dot-rose"></span>死锁阻塞</span>`;
         } else if (hasWait && waitSatisfiable) {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">请求可满足</span>`;
+          statusHtml = `<span class="inline-flex items-center gap-1.5 text-[11px] text-[#38bdf8] whitespace-nowrap"><span class="ember-dot dot-sky"></span>可满足</span>`;
         } else if (hasWait) {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">等待资源</span>`;
+          statusHtml = `<span class="inline-flex items-center gap-1.5 text-[11px] text-[#fbbf24] whitespace-nowrap"><span class="ember-dot dot-amber"></span>等待资源</span>`;
         }
 
         const renderTriplet = (field, values, disabled) => `
-          <div class="flex items-center justify-center gap-1">
+          <div class="inline-flex items-center gap-0.5 rounded-lg bg-[#0a0a0d] border border-white/[0.045] px-1 py-0.5">
             ${values.map((v, r) => `
               <input type="number" min="0" max="99" value="${v}" data-pid="${idx}" data-field="${field}" data-res="${r}" ${disabled ? "disabled" : ""}
-                class="matrix-input w-9 text-center mono text-xs py-1 rounded-md border ${disabled ? "bg-slate-100 text-slate-400 border-slate-200" : "bg-white border-slate-300 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none"}">
+                class="matrix-input cell-input w-7 h-6 text-center font-mono text-xs tabular-nums" />
             `).join("")}
           </div>
         `;
 
         return `
-          <tr class="${p.released ? "bg-slate-50/60 text-slate-400" : "hover:bg-slate-50/70"}">
-            <td class="py-2.5 px-3 font-bold mono text-slate-900 whitespace-nowrap">${p.id}</td>
-            <td class="py-2.5 px-2 whitespace-nowrap">${renderTriplet("alloc", p.alloc, p.released)}</td>
-            <td class="py-2.5 px-2 whitespace-nowrap">${renderTriplet("max", p.max, p.released)}</td>
-            <td class="py-2.5 px-2 text-center mono text-xs font-semibold whitespace-nowrap ${need.some((x) => x < 0) ? "text-rose-600" : "text-slate-700"}">${vecStr(need)}</td>
-            <td class="py-2.5 px-2 whitespace-nowrap">${renderTriplet("req", p.req, p.released)}</td>
-            <td class="py-2.5 px-2 text-center whitespace-nowrap">${statusBadge}</td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+          <tr class="transition hover:bg-white/[0.018] ${p.released ? "opacity-50" : ""}">
+            <td class="py-3 pl-5 pr-3 font-mono font-semibold text-[#f4f4f6] whitespace-nowrap">${p.id}</td>
+            <td class="py-3 px-2 text-center whitespace-nowrap">${renderTriplet("alloc", p.alloc, p.released)}</td>
+            <td class="py-3 px-2 text-center whitespace-nowrap">${renderTriplet("max", p.max, p.released)}</td>
+            <td class="py-3 px-2 text-center font-mono tabular-nums whitespace-nowrap ${need.some((x) => x < 0) ? "text-[#f43f5e]" : "text-[#d4d4dc]"}">${vecStr(need)}</td>
+            <td class="py-3 px-2 text-center whitespace-nowrap">${renderTriplet("req", p.req, p.released)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${statusHtml}</td>
+            <td class="py-3 pl-2 pr-5 text-right whitespace-nowrap">
               <button type="button" data-release="${idx}" ${p.released ? "disabled" : ""}
-                class="release-btn px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition ${p.released ? "bg-slate-100 text-slate-400 cursor-not-allowed" : "bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700"}">
-                ${p.released ? "已结束" : "释放资源"}
+                class="release-btn ember-btn-secondary px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap">
+                ${p.released ? "已结束" : "释放"}
               </button>
             </td>
           </tr>
         `;
       }).join("");
 
-      // Safety Trace Table
+      // Safety Check Trace
       const totalSteps = safety.steps.length;
       if (state.visibleSteps > totalSteps) state.visibleSteps = totalSteps;
       if (totalSteps > 0 && state.visibleSteps < 1) state.visibleSteps = 1;
@@ -683,26 +994,30 @@
 
       const traceBody = document.getElementById("trace-tbody");
       if (totalSteps === 0) {
-        traceBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 text-xs">${safety.stopReason || "所有进程均已完成释放"}</td></tr>`;
+        traceBody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-[#6e6e78] text-xs">${safety.stopReason || "所有进程均已完成释放"}</td></tr>`;
       } else {
         traceBody.innerHTML = safety.steps.slice(0, state.visibleSteps).map((s) => {
           const checksHtml = s.checks.map((c) => `
-            <span class="inline-block mr-1.5 mb-1 px-1.5 py-0.5 rounded text-[11px] mono ${c.ok ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500"}">
-              ${c.id}:${vecStr(c.need)} ${c.ok ? "✓" : "✗"}
+            <span class="inline-flex items-center gap-1 mr-1.5 mb-0.5 px-1.5 py-0.5 rounded font-mono text-[10px] border ${
+              c.ok
+                ? "bg-[#34d399]/[0.08] text-[#34d399] border-[#34d399]/20"
+                : "bg-white/[0.025] text-[#6e6e78] border-white/[0.05]"
+            }">
+              ${c.id}:${vecStr(c.need)} ${c.ok ? "✓" : "×"}
             </span>
           `).join("");
           const finishHtml = s.finish.map((f, i) => `
-            <span class="inline-block mr-1 px-1.5 py-0.5 rounded text-[10px] mono ${f ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}">P${i}:${f ? "T" : "F"}</span>
+            <span class="inline-block mr-1 font-mono text-[10px] ${f ? "text-[#34d399]" : "text-[#585862]"}">P${i}:${f ? "T" : "F"}</span>
           `).join("");
           return `
-            <tr class="${s.failed ? "bg-amber-50/70" : ""}">
-              <td class="py-2.5 px-3 font-semibold mono whitespace-nowrap">Step ${s.step}</td>
-              <td class="py-2.5 px-3 mono font-semibold text-indigo-700 whitespace-nowrap">${vecStr(s.workBefore)}</td>
-              <td class="py-2.5 px-3">${checksHtml}</td>
-              <td class="py-2.5 px-3 font-bold mono whitespace-nowrap ${s.failed ? "text-amber-700" : "text-emerald-700"}">${s.chosen || "无（停止）"}</td>
-              <td class="py-2.5 px-3 mono text-slate-600 whitespace-nowrap">${s.reclaim ? "+" + vecStr(s.reclaim) : "—"}</td>
-              <td class="py-2.5 px-3 mono font-semibold whitespace-nowrap ${s.failed ? "text-amber-700" : "text-slate-900"}">${vecStr(s.workAfter)}</td>
-              <td class="py-2.5 px-3 whitespace-nowrap">${finishHtml}</td>
+            <tr class="${s.failed ? "bg-[#fbbf24]/[0.04]" : "hover:bg-white/[0.015]"}">
+              <td class="py-3 pl-5 pr-3 font-mono text-[#8e8e98] whitespace-nowrap">0${s.step}</td>
+              <td class="py-3 px-3 font-mono tabular-nums text-[#e4e4ec] whitespace-nowrap">${vecStr(s.workBefore)}</td>
+              <td class="py-3 px-3">${checksHtml}</td>
+              <td class="py-3 px-3 font-mono font-semibold whitespace-nowrap ${s.failed ? "text-[#fbbf24]" : "text-[#f4f4f6]"}">${s.chosen || "停止"}</td>
+              <td class="py-3 px-3 font-mono tabular-nums text-[#8e8e98] whitespace-nowrap">${s.reclaim ? "+" + vecStr(s.reclaim) : "—"}</td>
+              <td class="py-3 px-3 font-mono tabular-nums font-medium whitespace-nowrap ${s.failed ? "text-[#fbbf24]" : "text-[#f4f4f6]"}">${vecStr(s.workAfter)}</td>
+              <td class="py-3 pl-3 pr-5 whitespace-nowrap">${finishHtml}</td>
             </tr>
           `;
         }).join("");
@@ -710,25 +1025,27 @@
 
       renderDualPath();
 
+      // Operation Log
+      document.getElementById("log-count").textContent = String(state.logs.length);
       const logList = document.getElementById("log-list");
       if (state.logs.length === 0) {
-        logList.innerHTML = `<div class="text-slate-400 text-center py-6">暂无操作记录</div>`;
+        logList.innerHTML = `<div class="text-[#6e6e78] text-center py-6">暂无操作记录</div>`;
       } else {
-        const badgeColor = {
-          PRESET: "bg-indigo-100 text-indigo-700",
-          BANKER: "bg-emerald-100 text-emerald-700",
-          REJECT: "bg-rose-100 text-rose-700",
-          DIRECT: "bg-amber-100 text-amber-800",
-          RELEASE: "bg-sky-100 text-sky-700",
-          EDIT: "bg-slate-100 text-slate-700"
+        const badgeDot = {
+          PRESET: "dot-sky",
+          BANKER: "dot-emerald",
+          REJECT: "dot-rose",
+          DIRECT: "dot-amber",
+          RELEASE: "dot-emerald",
+          EDIT: "dot-zinc"
         };
         logList.innerHTML = state.logs.map((l) => `
-          <div class="flex items-start gap-2.5 p-2 rounded-lg bg-slate-50 border border-slate-100">
-            <span class="mono text-[10px] text-slate-400 mt-0.5">${l.ts}</span>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${badgeColor[l.badge] || "bg-slate-200 text-slate-700"}">${l.badge}</span>
-            <div class="flex-1">
-              <div class="font-semibold text-slate-800">${l.title}</div>
-              <div class="text-slate-600">${l.detail}</div>
+          <div class="flex items-start gap-3 py-2 border-b border-white/[0.04] last:border-b-0">
+            <span class="font-mono text-[10px] text-[#6e6e78] mt-1 shrink-0 tabular-nums">${l.ts}</span>
+            <span class="ember-dot ${badgeDot[l.badge] || "dot-zinc"} mt-1.5"></span>
+            <div class="flex-1 min-w-0">
+              <div class="font-medium text-[#e4e4ec]">${l.title}</div>
+              <div class="text-[#8e8e98] text-[11px] mt-0.5 leading-relaxed">${l.detail}</div>
             </div>
           </div>
         `).join("");
@@ -739,50 +1056,44 @@
       const box = document.getElementById("dual-path-box");
       const dp = state.lastDualPath;
       if (!dp) {
-        box.innerHTML = `
-          <div class="font-semibold text-slate-700">双路径对比结果预览</div>
-          <p class="text-slate-500 leading-relaxed">点击上方“双路径对比推演”，将基于当前状态并列展示银行家算法（含试分配与回滚）与直接分配的逐步差异。</p>
-        `;
+        box.innerHTML = `<div>点击「双路径对比推演」可在不修改当前矩阵的情况下，并列查看银行家检查（拒绝/回滚）与直接分配的差异。</div>`;
         return;
       }
       if (dp.error) {
-        box.innerHTML = `<div class="text-rose-600 font-medium">${dp.error}</div>`;
+        box.innerHTML = `<div class="text-[#f43f5e]">${dp.error}</div>`;
         return;
       }
 
-      const bankerDecision = !dp.leqNeed
-        ? `拒绝（超出尚需量 Need ${vecStr(dp.origNeed)}），保留原状态`
+      const bankerText = !dp.leqNeed
+        ? `拒绝（超出 Need ${vecStr(dp.origNeed)}）`
         : !dp.leqAvail
-        ? `拒绝（超出可用量 Available ${vecStr(dp.origAvail)}），保留原状态`
+        ? `拒绝（超出 Available ${vecStr(dp.origAvail)}）`
         : dp.trialSafety.safe
-        ? `批准分配（试分配后安全，序列：${dp.trialSafety.sequence.join(" → ")}）`
-        : `拒绝并回滚（试分配后 Available'=${vecStr(dp.trialAvail)} 无安全序列），状态保持 ${vecStr(dp.origAvail)} 不变`;
+        ? `批准分配 · 序列 ${dp.trialSafety.sequence.join("→")}`
+        : `拒绝并回滚 · 保持 ${vecStr(dp.origAvail)}`;
 
-      const directDecision = !dp.leqNeed
-        ? `非法请求（超出 Need ${vecStr(dp.origNeed)}）`
+      const directText = !dp.leqNeed
+        ? `非法请求（超出 Need）`
         : !dp.leqAvail
-        ? `资源不足（超出 Available ${vecStr(dp.origAvail)}），无法直接分配`
-        : `直接分配生效 → Available 变为 ${vecStr(dp.trialAvail)}（${dp.trialSafety.safe ? "安全" : "不安全"}，${dp.trialDeadlock.deadlocked ? "已死锁" : "当前未死锁"}）`;
+        ? `资源不足（超出 Available）`
+        : `生效 → Avail=${vecStr(dp.trialAvail)} · ${dp.trialSafety.safe ? "安全" : "不安全"} / ${dp.trialDeadlock.deadlocked ? "死锁" : "未死锁"}`;
+
+      const bankerDot = dp.trialSafety && dp.trialSafety.safe ? "dot-emerald" : "dot-rose";
+      const directDot = !dp.leqNeed || !dp.leqAvail ? "dot-rose" : dp.trialSafety.safe ? "dot-emerald" : "dot-amber";
 
       box.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800">请求：${dp.procId} 申请 ${vecStr(dp.reqVec)}</span>
-          <span class="mono text-[11px] text-slate-500">原 Available=${vecStr(dp.origAvail)}</span>
+        <div class="flex items-center justify-between text-[10px] pb-1.5 border-b border-white/[0.06]">
+          <span class="font-mono font-semibold text-[#e4e4ec]">${dp.procId} 申请 ${vecStr(dp.reqVec)}</span>
+          <span class="font-mono text-[#6e6e78]">原 ${vecStr(dp.origAvail)}</span>
         </div>
-        <div class="grid grid-cols-1 gap-2">
-          <div class="p-2.5 rounded-lg bg-white border ${dp.trialSafety && dp.trialSafety.safe ? "border-emerald-200" : "border-rose-200"}">
-            <div class="font-semibold text-slate-900 mb-1">路径 A：经银行家算法检查</div>
-            <div class="text-slate-600 leading-relaxed">
-              ① Need 检查：${dp.leqNeed ? "通过 ✓" : "不通过 ✗"}；② Available 检查：${dp.leqAvail ? "通过 ✓" : "不通过 ✗"}<br>
-              ③ 决策：<strong class="${dp.trialSafety && dp.trialSafety.safe ? "text-emerald-700" : "text-rose-700"}">${bankerDecision}</strong>
-            </div>
+        <div class="space-y-2 pt-0.5">
+          <div>
+            <div class="flex items-center gap-1.5 text-[#c8c8d2] font-medium"><span class="ember-dot ${bankerDot}"></span>路径 A · 银行家算法</div>
+            <div class="text-[#8e8e98] pl-3 mt-0.5 font-mono text-[10.5px]">${bankerText}</div>
           </div>
-          <div class="p-2.5 rounded-lg bg-white border border-amber-200">
-            <div class="font-semibold text-slate-900 mb-1">路径 B：直接分配（不经安全性检查）</div>
-            <div class="text-slate-600 leading-relaxed">
-              ① 决策：<strong class="text-amber-800">${directDecision}</strong><br>
-              ${dp.trialSafety && !dp.trialSafety.safe ? "② 辨析：直接分配后虽进入不安全状态，但此时未必立即死锁；银行家算法拒绝该请求是为了规避未来死锁风险。" : ""}
-            </div>
+          <div>
+            <div class="flex items-center gap-1.5 text-[#c8c8d2] font-medium"><span class="ember-dot ${directDot}"></span>路径 B · 直接分配</div>
+            <div class="text-[#8e8e98] pl-3 mt-0.5 font-mono text-[10.5px]">${directText}</div>
           </div>
         </div>
       `;
@@ -800,8 +1111,7 @@
       const pid = parseInt(target.dataset.pid, 10);
       const field = target.dataset.field;
       const res = parseInt(target.dataset.res, 10);
-      const val = Math.max(0, parseInt(target.value, 10) || 0);
-      state.processes[pid][field][res] = val;
+      state.processes[pid][field][res] = Math.max(0, parseInt(target.value, 10) || 0);
       state.visibleSteps = 99;
       state.lastDualPath = null;
       render();
@@ -821,12 +1131,12 @@
       const newMetrics = computeMetrics(state.total, state.processes);
       const newSafety = runSafetyCheck(state.total, state.processes);
       addLog(
-        `${p.id} 完成并释放资源 ${vecStr(releasedAlloc)}`,
-        `新 Available=${vecStr(newMetrics.available)}，重新检查：${newSafety.safe ? "恢复安全状态（" + newSafety.sequence.join(" → ") + "）" : "仍为不安全状态"}`,
+        `${p.id} 完成并释放 ${vecStr(releasedAlloc)}`,
+        `新 Available=${vecStr(newMetrics.available)}，${newSafety.safe ? "恢复安全状态（" + newSafety.sequence.join(" → ") + "）" : "仍为不安全状态"}`,
         "RELEASE"
       );
       render();
-      showToast(`${p.id} 已释放 ${vecStr(releasedAlloc)}，Available 更新为 ${vecStr(newMetrics.available)}`, "success");
+      showToast(`${p.id} 已释放 ${vecStr(releasedAlloc)}，Available=${vecStr(newMetrics.available)}`, "success");
     });
 
     document.querySelectorAll(".total-input").forEach((input, idx) => {
@@ -836,6 +1146,10 @@
         state.lastDualPath = null;
         render();
       });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
     });
 
     document.getElementById("btn-preset-1").addEventListener("click", () => loadPreset(1));
@@ -848,17 +1162,16 @@
       document.getElementById("req-0").value = "1";
       document.getElementById("req-1").value = "1";
       document.getElementById("req-2").value = "1";
-      showToast("已填入基准对比请求：P0 申请 (1, 1, 1)", "info");
+      showToast("已填入基准请求 P0 = (1, 1, 1)", "info");
     });
 
     document.getElementById("btn-compare").addEventListener("click", () => {
       const { pid, reqVec } = readRequestInputs();
       state.lastDualPath = evaluateDualPath(pid, reqVec);
-      renderDualPath();
       if (!state.lastDualPath.error) {
-        addLog(`双路径推演：${state.lastDualPath.procId} 请求 ${vecStr(reqVec)}`, "已在右侧卡片对比银行家算法与直接分配结果（当前状态未改动）。", "EDIT");
-        render();
+        addLog(`双路径推演：${state.lastDualPath.procId} 请求 ${vecStr(reqVec)}`, "已并列对比银行家算法与直接分配（状态未修改）。", "EDIT");
       }
+      render();
     });
 
     document.getElementById("btn-apply-banker").addEventListener("click", () => {
@@ -872,30 +1185,30 @@
       }
       if (!dp.leqNeed || !dp.leqAvail) {
         const reason = !dp.leqNeed ? `超出 Need ${vecStr(dp.origNeed)}` : `超出 Available ${vecStr(dp.origAvail)}`;
-        addLog(`银行家拒绝：${dp.procId} 请求 ${vecStr(reqVec)}`, `原因：${reason}。系统状态保持不变。`, "REJECT");
+        addLog(`银行家拒绝：${dp.procId} 请求 ${vecStr(reqVec)}`, `${reason}，原状态保持不变。`, "REJECT");
         render();
-        showToast(`拒绝请求：${reason}，原状态保持不变`, "error");
+        showToast(`拒绝：${reason}`, "error");
         return;
       }
       if (!dp.trialSafety.safe) {
         addLog(
           `银行家拒绝并回滚：${dp.procId} 请求 ${vecStr(reqVec)}`,
-          `试分配后 Available'=${vecStr(dp.trialAvail)} 无安全序列，已回滚至原状态 Available=${vecStr(dp.origAvail)}。`,
+          `试分配后 Available'=${vecStr(dp.trialAvail)} 无安全序列，已回滚至 ${vecStr(dp.origAvail)}。`,
           "REJECT"
         );
         render();
-        showToast("试分配后状态不安全，银行家算法已拒绝并回滚！", "warn");
+        showToast("试分配后不安全，已拒绝并回滚", "warn");
         return;
       }
       state.processes = dp.trialProcs;
       state.visibleSteps = 99;
       addLog(
         `银行家批准：${dp.procId} 请求 ${vecStr(reqVec)}`,
-        `分配后 Available=${vecStr(dp.trialAvail)}，安全序列：${dp.trialSafety.sequence.join(" → ")}。`,
+        `新 Available=${vecStr(dp.trialAvail)}，安全序列：${dp.trialSafety.sequence.join(" → ")}。`,
         "BANKER"
       );
       render();
-      showToast(`已批准 ${dp.procId} 请求 ${vecStr(reqVec)}，系统保持安全！`, "success");
+      showToast(`已批准 ${dp.procId} 请求 ${vecStr(reqVec)}`, "success");
     });
 
     document.getElementById("btn-apply-direct").addEventListener("click", () => {
@@ -909,7 +1222,7 @@
       }
       if (!dp.leqNeed || !dp.leqAvail) {
         const reason = !dp.leqNeed ? `超出 Need ${vecStr(dp.origNeed)}` : `超出 Available ${vecStr(dp.origAvail)}`;
-        addLog(`直接分配失败：${dp.procId} 请求 ${vecStr(reqVec)}`, `原因：${reason}。`, "REJECT");
+        addLog(`直接分配失败：${dp.procId} 请求 ${vecStr(reqVec)}`, `${reason}。`, "REJECT");
         render();
         showToast(`无法直接分配：${reason}`, "error");
         return;
@@ -918,11 +1231,11 @@
       state.visibleSteps = 99;
       addLog(
         `直接分配生效：${dp.procId} 请求 ${vecStr(reqVec)}`,
-        `未做安全性检查直接分配，Available=${vecStr(dp.trialAvail)}，当前为${dp.trialSafety.safe ? "安全状态" : "不安全状态"}（${dp.trialDeadlock.deadlocked ? "实际已死锁" : "当前未死锁"}）。`,
+        `未做安全性检查，Available=${vecStr(dp.trialAvail)}（${dp.trialSafety.safe ? "安全" : "不安全"} / ${dp.trialDeadlock.deadlocked ? "实际已死锁" : "当前未死锁"}）。`,
         "DIRECT"
       );
       render();
-      showToast(`已直接分配给 ${dp.procId}，Available 变为 ${vecStr(dp.trialAvail)}`, dp.trialSafety.safe ? "success" : "warn");
+      showToast(`已直接分配，Available=${vecStr(dp.trialAvail)}`, dp.trialSafety.safe ? "success" : "warn");
     });
 
     document.getElementById("btn-step-prev").addEventListener("click", () => {
@@ -969,10 +1282,11 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast("已导出当前实验状态与轨迹 JSON 文件", "success");
+      showToast("已导出 JSON 证据文件", "success");
     });
 
     loadPreset(1);
+    setTab("trace");
   </script>
 </body>
 </html>
