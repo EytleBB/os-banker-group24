@@ -1,9 +1,9 @@
 # 操作系统原理课内实践 · 题目四：资源分配安全性与死锁状态辨析
 
-> **小组**：第24组（3人）  
+> **小组**：第24组（林伊、王俊超、罗晓川）  
 > **在线演示网址**：https://os-banker-group24.pages.dev  
 > **GitHub 仓库地址**：https://github.com/EytleBB/os-banker-group24  
-> **提交对应 Commit SHA**：`[最终提交打包前执行 git rev-parse HEAD 填入]`
+> **在线网页部署对应 Commit SHA**：`ef32401ab1a138be72f05af5ca89289e24c7de15`（完整最终提交 SHA 见提交说明与 `git rev-parse HEAD`）
 
 ## 一、研究问题与实验目标
 
@@ -80,9 +80,9 @@
 
 | 成员 | 主要职责 | 对应成果与证据 |
 | :--- | :--- | :--- |
-| **@EytleBB** | 模型规则定义、核心算法与交互网页开发、Cloudflare 部署、数据校验与打包 | `index.html`、`README.md`、在线演示网址、GitHub 仓库与导出 JSON 证据 |
-| **@林伊** | 大模型关键交互记录与核验、人工推演核对表、小组报告、演示 PPT 与讲稿 | `llm_interactions.md`、`manual_verification.md`、小组报告、PPT 与讲稿、个人分析 |
-| **@真好** | 课堂 5–8 分钟现场演示与答辩汇报 | 现场演示、原理与状态轨迹讲解、个人分析 |
+| **罗晓川（@EytleBB）** | 模型规则定义、核心算法与交互网页开发、Cloudflare 部署、数据校验与打包 | `index.html`、`README.md`、在线演示网址、GitHub 仓库与导出 JSON 证据 |
+| **林伊** | 大模型关键交互记录与核验、人工推演核对表、小组报告与演示 PPT | `llm_interactions.md`、`manual_verification.md`、`group_report.md`、演示 PPT、个人分析 |
+| **王俊超（@真好）** | 课堂 5–8 分钟现场演示与答辩汇报 | 现场演示、原理与状态轨迹讲解、个人分析 |
 
 ## 七、参考资料
 
