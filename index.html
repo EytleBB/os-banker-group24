@@ -298,33 +298,6 @@
       overflow: visible;
     }
 
-    #fx-chips {
-      position: fixed;
-      inset: 0;
-      pointer-events: none !important;
-      z-index: 46;
-      overflow: hidden;
-    }
-
-    .fx-chip {
-      position: fixed;
-      left: 0;
-      top: 0;
-      transform: translate(-50%, -50%) scale(0.85);
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-      pointer-events: none !important;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
-      will-change: transform, opacity;
-    }
-
     .fx-ripple {
       transform-origin: center;
       fill: none;
@@ -564,7 +537,7 @@
       tr.fx-row-scan, tr.fx-trace-enter, .fx-check-glow, .fx-badge-pop, .sim-press {
         animation: none !important;
       }
-      #fx-layer, #fx-chips { display: none !important; }
+      #fx-layer { display: none !important; }
     }
 
     /* Frosted glass toast */
@@ -581,7 +554,6 @@
 <body class="bg-[#08080a] text-[#f4f4f6] min-h-screen lg:h-screen lg:overflow-hidden selection:bg-white/15 selection:text-white">
   <!-- Non-interactive FX Flow Overlay -->
   <svg id="fx-layer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
-  <div id="fx-chips" aria-hidden="true"></div>
 
   <!-- Subtle Toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl px-3 py-2 text-xs font-medium ember-toast flex items-center gap-2 transition-opacity">
@@ -1180,7 +1152,6 @@
 
       const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const getLayer = () => document.getElementById("fx-layer");
-      const getChips = () => document.getElementById("fx-chips");
 
       function ensureDefs(svg) {
         if (svg.querySelector("#fx-glow")) return;
@@ -1293,13 +1264,12 @@
         requestAnimationFrame(tick);
       }
 
-      function stream({ from, to, tone = "sky", duration = 660, delay = 0, label = "", bend = 0, useCenters = false, onArrive = null }) {
+      function stream({ from, to, tone = "sky", duration = 660, delay = 0, bend = 0, useCenters = false, onArrive = null }) {
         if (reduced()) {
           if (onArrive) setTimeout(onArrive, delay);
           return;
         }
         const svg = getLayer();
-        const chipsLayer = getChips();
         const fr = toRect(from);
         const tr = toRect(to);
         if (!svg || !fr || !tr) {
@@ -1368,17 +1338,6 @@
           corePath.style.strokeDasharray = `${totalLen} ${totalLen}`;
           glowPath.style.strokeDasharray = `${totalLen} ${totalLen}`;
 
-          let chip = null;
-          if (label && chipsLayer) {
-            chip = document.createElement("div");
-            chip.className = "fx-chip";
-            chip.textContent = label;
-            chip.style.color = pal.text;
-            chip.style.background = pal.bg;
-            chip.style.border = `1px solid ${pal.border}`;
-            chipsLayer.appendChild(chip);
-          }
-
           let arrived = false;
           const start = performance.now();
           const drawDur = duration;
@@ -1401,18 +1360,10 @@
               dot.setAttribute("cy", pt.y.toFixed(1));
               arrowHead.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
               arrowHead.setAttribute("stroke-opacity", u > 0.06 ? "1" : "0");
-
-              if (chip) {
-                const scale = u < 0.15 ? 0.7 + (u / 0.15) * 0.35 : u > 0.85 ? 1.05 - ((u - 0.85) / 0.15) * 0.25 : 1.02;
-                const op = u < 0.12 ? u / 0.12 : u > 0.86 ? (1 - u) / 0.14 : 1;
-                chip.style.transform = `translate(${pt.x.toFixed(1)}px, ${(pt.y - 16).toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(2)})`;
-                chip.style.opacity = String(op.toFixed(2));
-              }
             } else {
               if (!arrived) {
                 arrived = true;
                 ripple(ex, ey, tone, 0, 28);
-                if (chip) { chip.remove(); chip = null; }
                 if (onArrive) onArrive();
               }
               const f = Math.min(1, (elapsed - drawDur) / fadeDur);
@@ -1427,7 +1378,6 @@
             if (elapsed < totalDur) {
               requestAnimationFrame(tick);
             } else {
-              if (chip) chip.remove();
               g.remove();
             }
           }
@@ -1517,7 +1467,6 @@
             to: cardSafety,
             tone: "amber",
             duration: 620,
-            label: "不安全",
             onArrive: () => FX.cardFlash(cardSafety, "amber")
           });
           FX.stream({
@@ -1526,13 +1475,12 @@
             tone: "sky",
             duration: 720,
             delay: 90,
-            label: "未死锁",
             bend: -48,
             onArrive: () => FX.cardFlash(cardDeadlock, "sky")
           });
           setTimeout(() => {
             const p1Row = document.querySelector('#matrix-tbody tr[data-row="1"]');
-            FX.stream({ from: cardDeadlock, to: p1Row || cardMatrix, tone: "sky", duration: 540, label: "P1 (1,0,1)", onArrive: () => FX.cardFlash(cardMatrix, "sky") });
+            FX.stream({ from: cardDeadlock, to: p1Row || cardMatrix, tone: "sky", duration: 540, onArrive: () => FX.cardFlash(cardMatrix, "sky") });
           }, 260);
         } else {
           FX.stream({
@@ -1548,7 +1496,6 @@
             tone: "rose",
             duration: 680,
             delay: 80,
-            label: "已死锁",
             bend: -44,
             onArrive: () => FX.cardFlash(cardDeadlock, "rose", { shake: true })
           });
@@ -1558,7 +1505,6 @@
             tone: "rose",
             duration: 620,
             delay: 140,
-            label: "阻塞 ×4",
             onArrive: () => FX.cardFlash(cardMatrix, "rose", { shake: true })
           });
         }
@@ -1934,7 +1880,6 @@
         to: availWrap,
         tone: "emerald",
         duration: 620,
-        label: `+${vecStr(releasedAlloc)}`,
         onArrive: () => {
           FX.pulseText(document.getElementById("avail-display"), "emerald");
           FX.stream({
@@ -1942,7 +1887,6 @@
             to: cardSafety,
             tone: newSafety.safe ? "emerald" : "amber",
             duration: 540,
-            label: newSafety.safe ? "恢复安全" : "仍不安全",
             onArrive: () => FX.cardFlash(cardSafety, newSafety.safe ? "emerald" : "amber")
           });
         }
@@ -1991,7 +1935,6 @@
         to: document.getElementById("req-inputs-wrap"),
         tone: "sky",
         duration: 460,
-        label: "P0(1,1,1)",
         useCenters: true,
         bend: -34,
         onArrive: () => FX.staggerInputs("sky")
@@ -2014,7 +1957,6 @@
           to: box,
           tone: "sky",
           duration: 480,
-          label: "对比 A / B",
           bend: 32,
           onArrive: () => FX.ripple(box.getBoundingClientRect().left + box.getBoundingClientRect().width / 2, box.getBoundingClientRect().top + 14, "sky", 0, 30)
         });
@@ -2040,7 +1982,7 @@
         render();
         activeFxMode = null;
         showToast(`拒绝：${reason}`, "error");
-        FX.stream({ from: srcBtn, to: availWrap, tone: "rose", duration: 500, label: "拒绝", onArrive: () => FX.pulseText(document.getElementById("avail-display"), "rose") });
+        FX.stream({ from: srcBtn, to: availWrap, tone: "rose", duration: 500, onArrive: () => FX.pulseText(document.getElementById("avail-display"), "rose") });
         return;
       }
       if (!dp.trialSafety.safe) {
@@ -2058,7 +2000,6 @@
           to: cardSafety,
           tone: "amber",
           duration: 540,
-          label: `试探 ${vecStr(dp.trialAvail)}`,
           onArrive: () => {
             FX.cardFlash(cardSafety, "amber", { shake: true });
             FX.stream({
@@ -2067,7 +2008,6 @@
               tone: "rose",
               duration: 620,
               delay: 140,
-              label: `回滚 ${vecStr(dp.origAvail)}`,
               bend: 52,
               onArrive: () => {
                 FX.pulseText(document.getElementById("avail-display"), "emerald");
@@ -2097,7 +2037,7 @@
       render();
       activeFxMode = null;
       showToast(`已批准 ${dp.procId} 请求 ${vecStr(reqVec)}`, "success");
-      FX.stream({ from: srcBtn, to: cardSafety, tone: "emerald", duration: 560, label: `批准 ${vecStr(reqVec)}`, onArrive: () => FX.cardFlash(cardSafety, "emerald") });
+      FX.stream({ from: srcBtn, to: cardSafety, tone: "emerald", duration: 560, onArrive: () => FX.cardFlash(cardSafety, "emerald") });
     });
 
     document.getElementById("btn-apply-direct").addEventListener("click", () => {
@@ -2132,7 +2072,7 @@
       activeFxMode = null;
       showToast(`已直接分配，Available=${vecStr(dp.trialAvail)}`, dp.trialSafety.safe ? "success" : "warn");
       const targetRow = document.querySelector(`#matrix-tbody tr[data-row="${pid}"]`);
-      FX.stream({ from: srcBtn, to: targetRow || document.getElementById("card-matrix"), tone, duration: 540, label: `直接 +${vecStr(reqVec)}`, onArrive: () => FX.cardFlash(document.getElementById("card-matrix"), tone) });
+      FX.stream({ from: srcBtn, to: targetRow || document.getElementById("card-matrix"), tone, duration: 540, onArrive: () => FX.cardFlash(document.getElementById("card-matrix"), tone) });
       FX.stream({ from: srcBtn, to: document.getElementById("card-safety"), tone, duration: 600, delay: 90, onArrive: () => FX.cardFlash(document.getElementById("card-safety"), tone) });
     });
 
