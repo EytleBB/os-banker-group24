@@ -1207,29 +1207,34 @@
     const FX = (() => {
       const SVG_NS = "http://www.w3.org/2000/svg";
       const PALETTE = {
-        emerald: { stroke: "#34d399", bright: "#d1fae5", glow: "rgba(52,211,153,0.7)", bg: "rgba(6,44,34,0.88)", border: "rgba(52,211,153,0.55)", text: "#a7f3d0" },
-        amber:   { stroke: "#fbbf24", bright: "#fef3c7", glow: "rgba(251,191,36,0.7)", bg: "rgba(56,36,5,0.88)",  border: "rgba(251,191,36,0.55)", text: "#fde68a" },
-        rose:    { stroke: "#f43f5e", bright: "#ffe4e6", glow: "rgba(244,63,94,0.75)", bg: "rgba(60,12,24,0.88)", border: "rgba(244,63,94,0.6)",   text: "#fecdd3" },
-        sky:     { stroke: "#38bdf8", bright: "#e0f2fe", glow: "rgba(56,189,248,0.7)", bg: "rgba(8,38,58,0.88)",  border: "rgba(56,189,248,0.55)", text: "#bae6fd" },
-        white:   { stroke: "#e4e4ec", bright: "#ffffff", glow: "rgba(255,255,255,0.55)", bg: "rgba(24,24,28,0.9)", border: "rgba(255,255,255,0.35)", text: "#f4f4f6" }
+        emerald: { stroke: "#34d399", tip: "#86efac", bright: "#d1fae5" },
+        amber:   { stroke: "#f59e0b", tip: "#fcd34d", bright: "#fef3c7" },
+        rose:    { stroke: "#fb7185", tip: "#fda4af", bright: "#ffe4e6" },
+        sky:     { stroke: "#38bdf8", tip: "#7dd3fc", bright: "#e0f2fe" },
+        white:   { stroke: "#d4d4dc", tip: "#f4f4f6", bright: "#ffffff" }
       };
 
+      let streamSeq = 0;
       const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const getLayer = () => document.getElementById("fx-layer");
 
       function ensureDefs(svg) {
-        if (svg.querySelector("#fx-glow")) return;
-        const defs = document.createElementNS(SVG_NS, "defs");
-        defs.innerHTML = `
-          <filter id="fx-glow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="3.2" result="blur"/>
-            <feMerge>
-              <feMergeNode in="blur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-        `;
-        svg.appendChild(defs);
+        let defs = svg.querySelector("defs");
+        if (!defs) {
+          defs = document.createElementNS(SVG_NS, "defs");
+          svg.appendChild(defs);
+        }
+        if (!defs.querySelector("#fx-glow-soft")) {
+          const filter = document.createElementNS(SVG_NS, "filter");
+          filter.setAttribute("id", "fx-glow-soft");
+          filter.setAttribute("x", "-30%");
+          filter.setAttribute("y", "-30%");
+          filter.setAttribute("width", "160%");
+          filter.setAttribute("height", "160%");
+          filter.innerHTML = `<feGaussianBlur stdDeviation="1.15" result="blur"/>`;
+          defs.appendChild(filter);
+        }
+        return defs;
       }
 
       function toRect(target) {
@@ -1243,25 +1248,33 @@
         return null;
       }
 
-      function edgeAnchor(fromRect, toRect) {
+      function edgeAnchor(fromRect, toRect, startGap = 4, endGap = 8) {
         const fx = fromRect.left + fromRect.width / 2;
         const fy = fromRect.top + fromRect.height / 2;
         const tx = toRect.left + toRect.width / 2;
         const ty = toRect.top + toRect.height / 2;
-        const dx = tx - fx;
-        const dy = ty - fy;
+        const gapX = toRect.left > fromRect.right ? toRect.left - fromRect.right : fromRect.left > toRect.right ? fromRect.left - toRect.right : 0;
+        const gapY = toRect.top > fromRect.bottom ? toRect.top - fromRect.bottom : fromRect.top > toRect.bottom ? fromRect.top - toRect.bottom : 0;
         let sx = fx, sy = fy, ex = tx, ey = ty;
-        if (Math.abs(dx) > Math.abs(dy) * 0.85) {
-          sx = dx > 0 ? fromRect.right - 2 : fromRect.left + 2;
-          ex = dx > 0 ? toRect.left + 2 : toRect.right - 2;
+        let sdx = 0, sdy = 0, edx = 0, edy = 0;
+
+        if (gapX >= gapY) {
+          const right = tx >= fx;
+          sx = right ? fromRect.right + startGap : fromRect.left - startGap;
+          ex = right ? toRect.left - endGap : toRect.right + endGap;
+          sdx = right ? 1 : -1;
+          edx = right ? -1 : 1;
         } else {
-          sy = dy > 0 ? fromRect.bottom - 2 : fromRect.top + 2;
-          ey = dy > 0 ? toRect.top + 2 : toRect.bottom - 2;
+          const down = ty >= fy;
+          sy = down ? fromRect.bottom + startGap : fromRect.top - startGap;
+          ey = down ? toRect.top - endGap : toRect.bottom + endGap;
+          sdy = down ? 1 : -1;
+          edy = down ? -1 : 1;
         }
-        return { sx, sy, ex, ey, fx, fy, tx, ty };
+        return { sx, sy, ex, ey, fx, fy, tx, ty, sdx, sdy, edx, edy };
       }
 
-      function ripple(x, y, tone = "sky", delay = 0, maxR = 26) {
+      function ripple(x, y, tone = "sky", delay = 0, maxR = 18) {
         if (reduced()) return;
         const svg = getLayer();
         if (!svg) return;
@@ -1270,19 +1283,19 @@
           const c = document.createElementNS(SVG_NS, "circle");
           c.setAttribute("cx", x);
           c.setAttribute("cy", y);
-          c.setAttribute("r", "4");
-          c.setAttribute("stroke", pal.stroke);
-          c.setAttribute("stroke-width", "1.8");
+          c.setAttribute("r", "3");
+          c.setAttribute("stroke", pal.tip);
+          c.setAttribute("stroke-width", "1.2");
           c.setAttribute("class", "fx-ripple");
           svg.appendChild(c);
           const start = performance.now();
-          const dur = 540;
+          const dur = 480;
           function tick(now) {
             const t = Math.min(1, (now - start) / dur);
             const ease = 1 - Math.pow(1 - t, 3);
-            c.setAttribute("r", String(4 + (maxR - 4) * ease));
-            c.setAttribute("stroke-opacity", String((1 - ease) * 0.85));
-            c.setAttribute("stroke-width", String(1.8 - 1.2 * ease));
+            c.setAttribute("r", String(3 + (maxR - 3) * ease));
+            c.setAttribute("stroke-opacity", String((1 - ease) * 0.65));
+            c.setAttribute("stroke-width", String(1.2 - 0.7 * ease));
             if (t < 1) requestAnimationFrame(tick);
             else c.remove();
           }
@@ -1296,36 +1309,54 @@
         const r = toRect(el);
         if (!svg || !r) return;
         const pal = PALETTE[tone] || PALETTE.sky;
-        const pad = 4;
+        const pad = 3;
         const rect = document.createElementNS(SVG_NS, "rect");
         rect.setAttribute("x", r.left - pad);
         rect.setAttribute("y", r.top - pad);
         rect.setAttribute("width", r.width + pad * 2);
         rect.setAttribute("height", r.height + pad * 2);
-        rect.setAttribute("rx", "10");
+        rect.setAttribute("rx", "9");
         rect.setAttribute("fill", "none");
         rect.setAttribute("stroke", pal.stroke);
-        rect.setAttribute("stroke-width", "2");
-        rect.setAttribute("filter", "url(#fx-glow)");
+        rect.setAttribute("stroke-width", "1.4");
         ensureDefs(svg);
         svg.appendChild(rect);
         const start = performance.now();
-        const dur = 580;
+        const dur = 540;
         function tick(now) {
           const t = Math.min(1, (now - start) / dur);
           const ease = 1 - Math.pow(1 - t, 3);
-          const expand = ease * 9;
+          const expand = ease * 8;
           rect.setAttribute("x", String(r.left - pad - expand));
           rect.setAttribute("y", String(r.top - pad - expand));
           rect.setAttribute("width", String(r.width + (pad + expand) * 2));
           rect.setAttribute("height", String(r.height + (pad + expand) * 2));
-          rect.setAttribute("rx", String(10 + expand * 0.45));
-          rect.setAttribute("stroke-opacity", String((1 - ease) * 0.9));
-          rect.setAttribute("stroke-width", String(2.2 - 1.4 * ease));
+          rect.setAttribute("rx", String(9 + expand * 0.45));
+          rect.setAttribute("stroke-opacity", String((1 - ease) * 0.72));
+          rect.setAttribute("stroke-width", String(1.4 - 0.7 * ease));
           if (t < 1) requestAnimationFrame(tick);
           else rect.remove();
         }
         requestAnimationFrame(tick);
+      }
+
+      function makeGrad(defs, id, x1, y1, x2, y2, stops) {
+        const g = document.createElementNS(SVG_NS, "linearGradient");
+        g.setAttribute("id", id);
+        g.setAttribute("gradientUnits", "userSpaceOnUse");
+        g.setAttribute("x1", x1.toFixed(1));
+        g.setAttribute("y1", y1.toFixed(1));
+        g.setAttribute("x2", x2.toFixed(1));
+        g.setAttribute("y2", y2.toFixed(1));
+        stops.forEach(([offset, color, opacity]) => {
+          const s = document.createElementNS(SVG_NS, "stop");
+          s.setAttribute("offset", offset);
+          s.setAttribute("stop-color", color);
+          s.setAttribute("stop-opacity", String(opacity));
+          g.appendChild(s);
+        });
+        defs.appendChild(g);
+        return g;
       }
 
       function stream({ from, to, tone = "sky", duration = 660, delay = 0, bend = 0, useCenters = false, onArrive = null }) {
@@ -1340,9 +1371,9 @@
           if (onArrive) setTimeout(onArrive, delay);
           return;
         }
-        ensureDefs(svg);
+        const defs = ensureDefs(svg);
         const pal = PALETTE[tone] || PALETTE.sky;
-        const a = edgeAnchor(fr, tr);
+        const a = edgeAnchor(fr, tr, 4, 8);
         const sx = useCenters ? a.fx : a.sx;
         const sy = useCenters ? a.fy : a.sy;
         const ex = useCenters ? a.tx : a.ex;
@@ -1352,60 +1383,91 @@
         const dist = Math.hypot(dx, dy) || 1;
         const nx = -dy / dist;
         const ny = dx / dist;
-        const curveOffset = bend || (dx >= 0 ? -Math.min(72, dist * 0.19) : Math.min(72, dist * 0.22));
-        const c1x = sx + dx * 0.34 + nx * curveOffset;
-        const c1y = sy + dy * 0.34 + ny * curveOffset;
-        const c2x = sx + dx * 0.72 + nx * curveOffset * 0.7;
-        const c2y = sy + dy * 0.72 + ny * curveOffset * 0.7;
+
+        // Smooth natural tangent-guided cubic Bezier
+        const handle = Math.min(130, Math.max(36, dist * 0.38));
+        const arc = bend !== 0 ? bend : (dx >= 0 ? -Math.min(44, dist * 0.11) : Math.min(44, dist * 0.11));
+        let c1x, c1y, c2x, c2y;
+        if (useCenters) {
+          c1x = sx + dx * 0.34 + nx * arc;
+          c1y = sy + dy * 0.34 + ny * arc;
+          c2x = sx + dx * 0.7 + nx * arc * 0.65;
+          c2y = sy + dy * 0.7 + ny * arc * 0.65;
+        } else {
+          c1x = sx + a.sdx * handle + nx * arc * 0.55;
+          c1y = sy + a.sdy * handle + ny * arc * 0.55;
+          c2x = ex + a.edx * handle + nx * arc * 0.45;
+          c2y = ey + a.edy * handle + ny * arc * 0.45;
+        }
         const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
 
         setTimeout(() => {
+          const gid = ++streamSeq;
+          const coreGradId = `fx-cg-${gid}`;
+          const haloGradId = `fx-hg-${gid}`;
+          const coreGrad = makeGrad(defs, coreGradId, sx, sy, ex, ey, [
+            ["0%", pal.stroke, 0.2],
+            ["34%", pal.stroke, 0.52],
+            ["78%", pal.stroke, 0.84],
+            ["100%", pal.tip, 0.96]
+          ]);
+          const haloGrad = makeGrad(defs, haloGradId, sx, sy, ex, ey, [
+            ["0%", pal.stroke, 0],
+            ["42%", pal.stroke, 0.06],
+            ["100%", pal.stroke, 0.18]
+          ]);
+
           const g = document.createElementNS(SVG_NS, "g");
           g.style.pointerEvents = "none";
 
-          const glowPath = document.createElementNS(SVG_NS, "path");
-          glowPath.setAttribute("d", d);
-          glowPath.setAttribute("fill", "none");
-          glowPath.setAttribute("stroke", pal.stroke);
-          glowPath.setAttribute("stroke-width", "5");
-          glowPath.setAttribute("stroke-linecap", "round");
-          glowPath.setAttribute("stroke-opacity", "0.26");
-          glowPath.setAttribute("filter", "url(#fx-glow)");
+          // Subtle narrow under-stroke glow (clean, no muddy neon tube blur)
+          const haloPath = document.createElementNS(SVG_NS, "path");
+          haloPath.setAttribute("d", d);
+          haloPath.setAttribute("fill", "none");
+          haloPath.setAttribute("stroke", `url(#${haloGradId})`);
+          haloPath.setAttribute("stroke-width", "3.4");
+          haloPath.setAttribute("stroke-linecap", "round");
+          haloPath.setAttribute("filter", "url(#fx-glow-soft)");
 
+          // Slender razor-sharp core shaft (1.5px, tail-fade to crisp tip)
           const corePath = document.createElementNS(SVG_NS, "path");
           corePath.setAttribute("d", d);
           corePath.setAttribute("fill", "none");
-          corePath.setAttribute("stroke", pal.stroke);
-          corePath.setAttribute("stroke-width", "2");
+          corePath.setAttribute("stroke", `url(#${coreGradId})`);
+          corePath.setAttribute("stroke-width", "1.5");
           corePath.setAttribute("stroke-linecap", "round");
 
+          // Restrained start anchor dot
+          const startDot = document.createElementNS(SVG_NS, "circle");
+          startDot.setAttribute("cx", sx.toFixed(1));
+          startDot.setAttribute("cy", sy.toFixed(1));
+          startDot.setAttribute("r", "1.9");
+          startDot.setAttribute("fill", pal.stroke);
+          startDot.setAttribute("fill-opacity", "0.52");
+
+          // Graceful open V-chevron arrowhead aligned strictly along curve tangent
           const arrowHead = document.createElementNS(SVG_NS, "path");
-          arrowHead.setAttribute("d", "M -8 -4.5 L 1 0 L -8 4.5");
+          arrowHead.setAttribute("d", "M -10 -4.8 L 0 0 L -10 4.8");
           arrowHead.setAttribute("fill", "none");
-          arrowHead.setAttribute("stroke", pal.bright);
-          arrowHead.setAttribute("stroke-width", "2.1");
+          arrowHead.setAttribute("stroke", pal.tip);
+          arrowHead.setAttribute("stroke-width", "1.5");
           arrowHead.setAttribute("stroke-linecap", "round");
           arrowHead.setAttribute("stroke-linejoin", "round");
 
-          const dot = document.createElementNS(SVG_NS, "circle");
-          dot.setAttribute("r", "3.4");
-          dot.setAttribute("fill", pal.bright);
-          dot.setAttribute("filter", "url(#fx-glow)");
-
-          g.appendChild(glowPath);
+          g.appendChild(haloPath);
           g.appendChild(corePath);
+          g.appendChild(startDot);
           g.appendChild(arrowHead);
-          g.appendChild(dot);
           svg.appendChild(g);
 
           const totalLen = corePath.getTotalLength();
           corePath.style.strokeDasharray = `${totalLen} ${totalLen}`;
-          glowPath.style.strokeDasharray = `${totalLen} ${totalLen}`;
+          haloPath.style.strokeDasharray = `${totalLen} ${totalLen}`;
 
           let arrived = false;
           const start = performance.now();
           const drawDur = duration;
-          const fadeDur = 420;
+          const fadeDur = 400;
           const totalDur = drawDur + fadeDur;
 
           function tick(now) {
@@ -1415,34 +1477,34 @@
               const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
               const len = e * totalLen;
               corePath.style.strokeDashoffset = String(totalLen - len);
-              glowPath.style.strokeDashoffset = String(totalLen - len);
+              haloPath.style.strokeDashoffset = String(totalLen - len);
 
               const pt = corePath.getPointAtLength(len);
-              const prevPt = corePath.getPointAtLength(Math.max(0, len - 3));
+              const prevPt = corePath.getPointAtLength(Math.max(0, len - 6));
               const angle = (Math.atan2(pt.y - prevPt.y, pt.x - prevPt.x) * 180) / Math.PI;
-              dot.setAttribute("cx", pt.x.toFixed(1));
-              dot.setAttribute("cy", pt.y.toFixed(1));
               arrowHead.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
-              arrowHead.setAttribute("stroke-opacity", u > 0.06 ? "1" : "0");
+              const headOp = u <= 0.04 ? 0 : u < 0.14 ? (u - 0.04) / 0.1 : 0.96;
+              arrowHead.setAttribute("stroke-opacity", headOp.toFixed(2));
             } else {
               if (!arrived) {
                 arrived = true;
-                ripple(ex, ey, tone, 0, 28);
+                ripple(ex, ey, tone, 0, 18);
                 if (onArrive) onArrive();
               }
               const f = Math.min(1, (elapsed - drawDur) / fadeDur);
               const easeF = 1 - Math.pow(1 - f, 2);
               const remain = (1 - easeF) * totalLen;
               corePath.style.strokeDashoffset = String(-(totalLen - remain));
-              glowPath.style.strokeDashoffset = String(-(totalLen - remain));
+              haloPath.style.strokeDashoffset = String(-(totalLen - remain));
               g.style.opacity = String((1 - easeF).toFixed(2));
-              dot.setAttribute("opacity", String(Math.max(0, 1 - f * 2.5)));
             }
 
             if (elapsed < totalDur) {
               requestAnimationFrame(tick);
             } else {
               g.remove();
+              coreGrad.remove();
+              haloGrad.remove();
             }
           }
           requestAnimationFrame(tick);
@@ -1591,13 +1653,13 @@
             tone: "sky",
             duration: 720,
             delay: 90,
-            bend: -48,
+            bend: -26,
             onArrive: () => FX.cardFlash(cardDeadlock, "sky", { epoch: myEpoch })
           });
           setTimeout(() => {
             if (myEpoch !== FX.epoch()) return;
-            const p1Row = document.querySelector('#matrix-tbody tr[data-row="1"]');
-            FX.stream({ from: cardDeadlock, to: p1Row || cardMatrix, tone: "sky", duration: 540, onArrive: () => FX.cardFlash(cardMatrix, "sky", { epoch: myEpoch }) });
+            const p1Req = document.querySelector('#matrix-tbody tr[data-row="1"] td:nth-child(5)');
+            FX.stream({ from: cardDeadlock, to: p1Req || cardMatrix, tone: "sky", duration: 540, onArrive: () => FX.cardFlash(cardMatrix, "sky", { epoch: myEpoch }) });
           }, 260);
         } else {
           FX.stream({
