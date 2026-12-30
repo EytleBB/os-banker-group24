@@ -380,10 +380,31 @@
       20% { opacity: 1; }
       100% { opacity: 0; }
     }
+    @keyframes surfaceWashPersist {
+      0% { opacity: 0; }
+      18% { opacity: 1; }
+      100% { opacity: 0.28; }
+    }
     @keyframes cardImpact {
       0% { transform: scale(1); }
       22% { transform: scale(1.012); }
       100% { transform: scale(1); }
+    }
+    @keyframes cardGlowSettle {
+      0% {
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.09),
+          0 0 0 1.5px var(--fx-tint, rgba(56, 189, 248, 0.85)),
+          0 14px 38px rgba(0, 0, 0, 0.55),
+          0 0 32px var(--fx-wash, rgba(56, 189, 248, 0.16));
+      }
+      100% {
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.07),
+          0 0 0 1px var(--fx-persist-border, rgba(56, 189, 248, 0.45)),
+          0 14px 36px rgba(0, 0, 0, 0.46),
+          0 0 18px var(--fx-persist-glow, rgba(56, 189, 248, 0.12));
+      }
     }
     @keyframes cardShake {
       0%, 100% { transform: translateX(0); }
@@ -393,10 +414,10 @@
       78% { transform: translateX(1.5px); }
     }
 
-    .fx-emerald { --fx-tint: rgba(52, 211, 153, 0.85); --fx-tint-bright: rgba(209, 250, 229, 0.95); --fx-wash: rgba(52, 211, 153, 0.12); --fx-ring: rgba(52, 211, 153, 0.42); }
-    .fx-amber   { --fx-tint: rgba(251, 191, 36, 0.88); --fx-tint-bright: rgba(254, 243, 199, 0.95); --fx-wash: rgba(251, 191, 36, 0.12); --fx-ring: rgba(251, 191, 36, 0.42); }
-    .fx-rose    { --fx-tint: rgba(244, 63, 94, 0.92);  --fx-tint-bright: rgba(255, 228, 230, 0.95); --fx-wash: rgba(244, 63, 94, 0.14);  --fx-ring: rgba(244, 63, 94, 0.48); }
-    .fx-sky     { --fx-tint: rgba(56, 189, 248, 0.88); --fx-tint-bright: rgba(224, 242, 254, 0.95); --fx-wash: rgba(56, 189, 248, 0.12); --fx-ring: rgba(56, 189, 248, 0.42); }
+    .fx-emerald { --fx-tint: rgba(52, 211, 153, 0.85); --fx-tint-bright: rgba(209, 250, 229, 0.95); --fx-wash: rgba(52, 211, 153, 0.12); --fx-ring: rgba(52, 211, 153, 0.42); --fx-persist-border: rgba(52, 211, 153, 0.46); --fx-persist-glow: rgba(52, 211, 153, 0.12); }
+    .fx-amber   { --fx-tint: rgba(251, 191, 36, 0.88); --fx-tint-bright: rgba(254, 243, 199, 0.95); --fx-wash: rgba(251, 191, 36, 0.12); --fx-ring: rgba(251, 191, 36, 0.42); --fx-persist-border: rgba(251, 191, 36, 0.48); --fx-persist-glow: rgba(251, 191, 36, 0.12); }
+    .fx-rose    { --fx-tint: rgba(244, 63, 94, 0.92);  --fx-tint-bright: rgba(255, 228, 230, 0.95); --fx-wash: rgba(244, 63, 94, 0.14);  --fx-ring: rgba(244, 63, 94, 0.48);  --fx-persist-border: rgba(244, 63, 94, 0.52);  --fx-persist-glow: rgba(244, 63, 94, 0.14); }
+    .fx-sky     { --fx-tint: rgba(56, 189, 248, 0.88); --fx-tint-bright: rgba(224, 242, 254, 0.95); --fx-wash: rgba(56, 189, 248, 0.12); --fx-ring: rgba(56, 189, 248, 0.42); --fx-persist-border: rgba(56, 189, 248, 0.46); --fx-persist-glow: rgba(56, 189, 248, 0.12); }
 
     .fx-card-flash {
       animation: cardImpact 520ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -406,14 +427,69 @@
         0 14px 38px rgba(0, 0, 0, 0.52),
         0 0 28px var(--fx-wash, rgba(56, 189, 248, 0.12)) !important;
     }
+    .fx-card-persist {
+      border-color: var(--fx-persist-border, rgba(56, 189, 248, 0.46)) !important;
+      animation:
+        cardImpact 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        cardGlowSettle 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
     .fx-card-shake {
       animation: cardShake 440ms cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
     }
-    .fx-card-flash::before {
+    .fx-card-persist.fx-card-shake {
+      animation:
+        cardShake 440ms cubic-bezier(0.36, 0.07, 0.19, 0.97),
+        cardGlowSettle 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    .fx-card-flash::before,
+    .fx-card-persist::before {
       animation: borderSweep 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .fx-card-flash::after {
       animation: surfaceWash 920ms ease-out forwards;
+    }
+    .fx-card-persist::after {
+      animation: surfaceWashPersist 1100ms ease-out forwards;
+    }
+
+    /* Persistent subtle highlight for input wells, dual-path box, and Avail readout */
+    .req-well,
+    #dual-path-box {
+      transition: border-color 280ms ease, box-shadow 280ms ease;
+    }
+    #avail-wrap {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 1px 5px;
+      margin: -1px -5px;
+      transition: border-color 280ms ease, box-shadow 280ms ease, background-color 280ms ease;
+    }
+    .fx-input-persist {
+      border-color: var(--fx-persist-border, rgba(56, 189, 248, 0.46)) !important;
+      box-shadow:
+        0 0 0 1px var(--fx-persist-glow, rgba(56, 189, 248, 0.14)),
+        0 0 12px var(--fx-persist-glow, rgba(56, 189, 248, 0.12)) !important;
+    }
+    .fx-dual-persist {
+      border-color: var(--fx-persist-border, rgba(56, 189, 248, 0.46)) !important;
+      box-shadow:
+        0 0 0 1px var(--fx-persist-glow, rgba(56, 189, 248, 0.14)),
+        0 0 16px var(--fx-persist-glow, rgba(56, 189, 248, 0.12)) !important;
+    }
+    @keyframes availPersistSettle {
+      0% {
+        border-color: var(--fx-tint, rgba(52, 211, 153, 0.9));
+        background-color: var(--fx-wash, rgba(52, 211, 153, 0.14));
+        box-shadow: 0 0 14px var(--fx-wash, rgba(52, 211, 153, 0.25));
+      }
+      100% {
+        border-color: var(--fx-persist-border, rgba(52, 211, 153, 0.46));
+        background-color: rgba(52, 211, 153, 0.05);
+        box-shadow: 0 0 10px var(--fx-persist-glow, rgba(52, 211, 153, 0.12));
+      }
+    }
+    .fx-avail-persist {
+      animation: availPersistSettle 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Headline crisp transition */
@@ -456,10 +532,10 @@
     }
 
     /* Dual-path reveal card */
-    @keyframes dualCardReveal {
-      0% { opacity: 0; transform: translateY(-6px) scale(0.98); border-color: rgba(255, 255, 255, 0.24); }
-      60% { opacity: 1; transform: translateY(0) scale(1); border-color: rgba(56, 189, 248, 0.38); }
-      100% { opacity: 1; transform: translateY(0) scale(1); border-color: rgba(255, 255, 255, 0.06); }
+      @keyframes dualCardReveal {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.98); border-color: rgba(255, 255, 255, 0.28); }
+      55% { opacity: 1; transform: translateY(0) scale(1); border-color: rgba(56, 189, 248, 0.72); }
+      100% { opacity: 1; transform: translateY(0) scale(1); border-color: rgba(56, 189, 248, 0.46); }
     }
     @keyframes dualItemIn {
       0% { opacity: 0; transform: translateX(-8px); }
@@ -1373,17 +1449,65 @@
         }, delay);
       }
 
+      let fxEpoch = 0;
+
+      function clearPersist() {
+        fxEpoch++;
+        document.querySelectorAll(".fx-card-persist, .fx-card-flash, .fx-card-shake").forEach((el) => {
+          clearTimeout(el._fxTimer);
+          el.classList.remove("fx-card-persist", "fx-card-flash", "fx-card-shake", "fx-emerald", "fx-amber", "fx-rose", "fx-sky");
+        });
+        document.querySelectorAll(".fx-input-persist").forEach((el) => {
+          clearTimeout(el._fxTimer);
+          el.classList.remove("fx-input-persist", "input-pop", "fx-emerald", "fx-amber", "fx-rose", "fx-sky");
+        });
+        document.querySelectorAll(".fx-dual-persist").forEach((el) => {
+          el.classList.remove("fx-dual-persist", "fx-emerald", "fx-amber", "fx-rose", "fx-sky");
+        });
+        document.querySelectorAll(".fx-avail-persist").forEach((el) => {
+          el.classList.remove("fx-avail-persist", "fx-emerald", "fx-amber", "fx-rose", "fx-sky");
+        });
+      }
+
+      function epoch() {
+        return fxEpoch;
+      }
+
       function cardFlash(el, tone = "sky", opts = {}) {
         if (!el || reduced()) return;
-        el.classList.remove("fx-emerald", "fx-amber", "fx-rose", "fx-sky", "fx-card-flash", "fx-card-shake");
+        if (typeof opts.epoch === "number" && opts.epoch !== fxEpoch) return;
+        const persist = opts.persist !== false;
+        el.classList.remove("fx-emerald", "fx-amber", "fx-rose", "fx-sky", "fx-card-flash", "fx-card-persist", "fx-card-shake");
         el.style.setProperty("--fx-origin-x", opts.originX || "18%");
         void el.offsetWidth;
-        el.classList.add(`fx-${tone}`, "fx-card-flash");
+        el.classList.add(`fx-${tone}`, persist ? "fx-card-persist" : "fx-card-flash");
         if (opts.shake) el.classList.add("fx-card-shake");
         clearTimeout(el._fxTimer);
-        el._fxTimer = setTimeout(() => {
-          el.classList.remove("fx-card-flash", "fx-card-shake");
-        }, 1050);
+        if (persist) {
+          if (opts.shake) {
+            el._fxTimer = setTimeout(() => el.classList.remove("fx-card-shake"), 480);
+          }
+        } else {
+          el._fxTimer = setTimeout(() => {
+            el.classList.remove("fx-card-flash", "fx-card-shake");
+          }, 1050);
+        }
+      }
+
+      function dualHighlight(el, tone = "sky", ep = null) {
+        if (!el || reduced()) return;
+        if (typeof ep === "number" && ep !== fxEpoch) return;
+        el.classList.remove("fx-emerald", "fx-amber", "fx-rose", "fx-sky", "fx-dual-persist");
+        el.classList.add(`fx-${tone}`, "fx-dual-persist");
+      }
+
+      function availHighlight(tone = "emerald", ep = null) {
+        const el = document.getElementById("avail-wrap");
+        if (!el || reduced()) return;
+        if (typeof ep === "number" && ep !== fxEpoch) return;
+        el.classList.remove("fx-emerald", "fx-amber", "fx-rose", "fx-sky", "fx-avail-persist");
+        void el.offsetWidth;
+        el.classList.add(`fx-${tone}`, "fx-avail-persist");
       }
 
       function pulseText(el, tone = "sky") {
@@ -1402,13 +1526,14 @@
         el.classList.add("headline-pop");
       }
 
-      function staggerInputs(tone = "sky") {
+      function staggerInputs(tone = "sky", ep = null) {
         if (reduced()) return;
+        if (typeof ep === "number" && ep !== fxEpoch) return;
         document.querySelectorAll(".req-well").forEach((el, idx) => {
-          el.classList.remove("fx-emerald", "fx-amber", "fx-rose", "fx-sky", "input-pop");
+          el.classList.remove("fx-emerald", "fx-amber", "fx-rose", "fx-sky", "input-pop", "fx-input-persist");
           el.style.setProperty("--fx-delay", `${idx * 65}ms`);
           void el.offsetWidth;
-          el.classList.add(`fx-${tone}`, "input-pop");
+          el.classList.add(`fx-${tone}`, "input-pop", "fx-input-persist");
           clearTimeout(el._fxTimer);
           el._fxTimer = setTimeout(() => el.classList.remove("input-pop"), 900);
         });
@@ -1421,7 +1546,7 @@
         el.classList.add("fx-badge-pop");
       }
 
-      return { stream, targetHalo, ripple, cardFlash, pulseText, popHeadline, staggerInputs, popBadge };
+      return { stream, targetHalo, ripple, cardFlash, dualHighlight, availHighlight, pulseText, popHeadline, staggerInputs, popBadge, clearPersist, epoch };
     })();
 
     function loadPreset(num) {
@@ -1432,6 +1557,9 @@
       state.visibleSteps = 99;
       state.lastDualPath = null;
       addLog(`载入${preset.name}`, preset.desc, "PRESET");
+
+      if (!isBooting) FX.clearPersist();
+      const myEpoch = FX.epoch();
 
       const tone = num === 1 ? "emerald" : num === 2 ? "amber" : "rose";
       const beaconRows = num === 2 ? { 1: "sky" } : num === 3 ? { 0: "rose", 1: "rose", 2: "rose", 3: "rose" } : null;
@@ -1446,16 +1574,16 @@
         const cardMatrix = document.getElementById("card-matrix");
         const cardTrace = document.getElementById("card-trace");
         if (num === 1) {
-          FX.stream({ from: srcBtn, to: cardSafety, tone: "emerald", duration: 580, onArrive: () => FX.cardFlash(cardSafety, "emerald") });
-          FX.stream({ from: srcBtn, to: cardDeadlock, tone: "sky", duration: 640, delay: 70, onArrive: () => FX.cardFlash(cardDeadlock, "sky") });
-          FX.stream({ from: srcBtn, to: cardTrace, tone: "emerald", duration: 680, delay: 110, onArrive: () => FX.cardFlash(cardTrace, "emerald") });
+          FX.stream({ from: srcBtn, to: cardSafety, tone: "emerald", duration: 580, onArrive: () => FX.cardFlash(cardSafety, "emerald", { epoch: myEpoch }) });
+          FX.stream({ from: srcBtn, to: cardDeadlock, tone: "sky", duration: 640, delay: 70, onArrive: () => FX.cardFlash(cardDeadlock, "sky", { epoch: myEpoch }) });
+          FX.stream({ from: srcBtn, to: cardTrace, tone: "emerald", duration: 680, delay: 110, onArrive: () => FX.cardFlash(cardTrace, "emerald", { epoch: myEpoch }) });
         } else if (num === 2) {
           FX.stream({
             from: srcBtn,
             to: cardSafety,
             tone: "amber",
             duration: 620,
-            onArrive: () => FX.cardFlash(cardSafety, "amber")
+            onArrive: () => FX.cardFlash(cardSafety, "amber", { epoch: myEpoch })
           });
           FX.stream({
             from: srcBtn,
@@ -1464,11 +1592,12 @@
             duration: 720,
             delay: 90,
             bend: -48,
-            onArrive: () => FX.cardFlash(cardDeadlock, "sky")
+            onArrive: () => FX.cardFlash(cardDeadlock, "sky", { epoch: myEpoch })
           });
           setTimeout(() => {
+            if (myEpoch !== FX.epoch()) return;
             const p1Row = document.querySelector('#matrix-tbody tr[data-row="1"]');
-            FX.stream({ from: cardDeadlock, to: p1Row || cardMatrix, tone: "sky", duration: 540, onArrive: () => FX.cardFlash(cardMatrix, "sky") });
+            FX.stream({ from: cardDeadlock, to: p1Row || cardMatrix, tone: "sky", duration: 540, onArrive: () => FX.cardFlash(cardMatrix, "sky", { epoch: myEpoch }) });
           }, 260);
         } else {
           FX.stream({
@@ -1476,7 +1605,7 @@
             to: cardSafety,
             tone: "amber",
             duration: 580,
-            onArrive: () => FX.cardFlash(cardSafety, "amber")
+            onArrive: () => FX.cardFlash(cardSafety, "amber", { epoch: myEpoch })
           });
           FX.stream({
             from: srcBtn,
@@ -1485,7 +1614,7 @@
             duration: 680,
             delay: 80,
             bend: -44,
-            onArrive: () => FX.cardFlash(cardDeadlock, "rose", { shake: true })
+            onArrive: () => FX.cardFlash(cardDeadlock, "rose", { shake: true, epoch: myEpoch })
           });
           FX.stream({
             from: srcBtn,
@@ -1493,7 +1622,7 @@
             tone: "rose",
             duration: 620,
             delay: 140,
-            onArrive: () => FX.cardFlash(cardMatrix, "rose", { shake: true })
+            onArrive: () => FX.cardFlash(cardMatrix, "rose", { shake: true, epoch: myEpoch })
           });
         }
       }
@@ -1840,6 +1969,8 @@
       const btn = e.target.closest(".release-btn");
       if (!btn || btn.disabled) return;
       const originRect = btn.getBoundingClientRect();
+      FX.clearPersist();
+      const myEpoch = FX.epoch();
       const pid = parseInt(btn.dataset.release, 10);
       const p = state.processes[pid];
       const releasedAlloc = [...p.alloc];
@@ -1869,13 +2000,15 @@
         tone: "emerald",
         duration: 620,
         onArrive: () => {
+          if (myEpoch !== FX.epoch()) return;
           FX.pulseText(document.getElementById("avail-display"), "emerald");
+          FX.availHighlight("emerald", myEpoch);
           FX.stream({
             from: availWrap,
             to: cardSafety,
             tone: newSafety.safe ? "emerald" : "amber",
             duration: 540,
-            onArrive: () => FX.cardFlash(cardSafety, newSafety.safe ? "emerald" : "amber")
+            onArrive: () => FX.cardFlash(cardSafety, newSafety.safe ? "emerald" : "amber", { epoch: myEpoch })
           });
         }
       });
@@ -1886,7 +2019,7 @@
         duration: 660,
         delay: 140,
         bend: 38,
-        onArrive: () => FX.cardFlash(cardTrace, newSafety.safe ? "emerald" : "amber")
+        onArrive: () => FX.cardFlash(cardTrace, newSafety.safe ? "emerald" : "amber", { epoch: myEpoch })
       });
     });
 
@@ -1913,6 +2046,8 @@
     });
 
     document.getElementById("btn-fill-benchmark").addEventListener("click", () => {
+      FX.clearPersist();
+      const myEpoch = FX.epoch();
       document.getElementById("req-pid").value = "0";
       document.getElementById("req-0").value = "1";
       document.getElementById("req-1").value = "1";
@@ -1925,11 +2060,13 @@
         duration: 460,
         useCenters: true,
         bend: -34,
-        onArrive: () => FX.staggerInputs("sky")
+        onArrive: () => FX.staggerInputs("sky", myEpoch)
       });
     });
 
     document.getElementById("btn-compare").addEventListener("click", () => {
+      FX.clearPersist();
+      const myEpoch = FX.epoch();
       const { pid, reqVec } = readRequestInputs();
       state.lastDualPath = evaluateDualPath(pid, reqVec);
       if (!state.lastDualPath.error) {
@@ -1940,18 +2077,24 @@
       activeFxMode = null;
       const box = document.getElementById("dual-path-box");
       if (state.lastDualPath && !state.lastDualPath.error) {
+        FX.dualHighlight(box, "sky", myEpoch);
         FX.stream({
           from: document.getElementById("btn-compare"),
           to: box,
           tone: "sky",
           duration: 480,
           bend: 32,
-          onArrive: () => FX.ripple(box.getBoundingClientRect().left + box.getBoundingClientRect().width / 2, box.getBoundingClientRect().top + 14, "sky", 0, 30)
+          onArrive: () => {
+            if (myEpoch !== FX.epoch()) return;
+            FX.ripple(box.getBoundingClientRect().left + box.getBoundingClientRect().width / 2, box.getBoundingClientRect().top + 14, "sky", 0, 30);
+          }
         });
       }
     });
 
     document.getElementById("btn-apply-banker").addEventListener("click", () => {
+      FX.clearPersist();
+      const myEpoch = FX.epoch();
       const { pid, reqVec } = readRequestInputs();
       const dp = evaluateDualPath(pid, reqVec);
       state.lastDualPath = dp;
@@ -1970,7 +2113,17 @@
         render();
         activeFxMode = null;
         showToast(`拒绝：${reason}`, "error");
-        FX.stream({ from: srcBtn, to: availWrap, tone: "rose", duration: 500, onArrive: () => FX.pulseText(document.getElementById("avail-display"), "rose") });
+        FX.stream({
+          from: srcBtn,
+          to: availWrap,
+          tone: "rose",
+          duration: 500,
+          onArrive: () => {
+            if (myEpoch !== FX.epoch()) return;
+            FX.pulseText(document.getElementById("avail-display"), "rose");
+            FX.availHighlight("rose", myEpoch);
+          }
+        });
         return;
       }
       if (!dp.trialSafety.safe) {
@@ -1983,13 +2136,15 @@
         render();
         activeFxMode = null;
         showToast("试分配后不安全，已拒绝并回滚", "warn");
+        FX.dualHighlight(document.getElementById("dual-path-box"), "rose", myEpoch);
         FX.stream({
           from: srcBtn,
           to: cardSafety,
           tone: "amber",
           duration: 540,
           onArrive: () => {
-            FX.cardFlash(cardSafety, "amber", { shake: true });
+            if (myEpoch !== FX.epoch()) return;
+            FX.cardFlash(cardSafety, "amber", { shake: true, epoch: myEpoch });
             FX.stream({
               from: cardSafety,
               to: availWrap,
@@ -1998,7 +2153,9 @@
               delay: 140,
               bend: 52,
               onArrive: () => {
+                if (myEpoch !== FX.epoch()) return;
                 FX.pulseText(document.getElementById("avail-display"), "emerald");
+                FX.availHighlight("emerald", myEpoch);
                 FX.ripple(availWrap.getBoundingClientRect().left + availWrap.getBoundingClientRect().width / 2, availWrap.getBoundingClientRect().top + 8, "emerald", 0, 26);
               }
             });
@@ -2025,10 +2182,12 @@
       render();
       activeFxMode = null;
       showToast(`已批准 ${dp.procId} 请求 ${vecStr(reqVec)}`, "success");
-      FX.stream({ from: srcBtn, to: cardSafety, tone: "emerald", duration: 560, onArrive: () => FX.cardFlash(cardSafety, "emerald") });
+      FX.stream({ from: srcBtn, to: cardSafety, tone: "emerald", duration: 560, onArrive: () => FX.cardFlash(cardSafety, "emerald", { epoch: myEpoch }) });
     });
 
     document.getElementById("btn-apply-direct").addEventListener("click", () => {
+      FX.clearPersist();
+      const myEpoch = FX.epoch();
       const { pid, reqVec } = readRequestInputs();
       const dp = evaluateDualPath(pid, reqVec);
       state.lastDualPath = dp;
@@ -2060,8 +2219,8 @@
       activeFxMode = null;
       showToast(`已直接分配，Available=${vecStr(dp.trialAvail)}`, dp.trialSafety.safe ? "success" : "warn");
       const targetRow = document.querySelector(`#matrix-tbody tr[data-row="${pid}"]`);
-      FX.stream({ from: srcBtn, to: targetRow || document.getElementById("card-matrix"), tone, duration: 540, onArrive: () => FX.cardFlash(document.getElementById("card-matrix"), tone) });
-      FX.stream({ from: srcBtn, to: document.getElementById("card-safety"), tone, duration: 600, delay: 90, onArrive: () => FX.cardFlash(document.getElementById("card-safety"), tone) });
+      FX.stream({ from: srcBtn, to: targetRow || document.getElementById("card-matrix"), tone, duration: 540, onArrive: () => FX.cardFlash(document.getElementById("card-matrix"), tone, { epoch: myEpoch }) });
+      FX.stream({ from: srcBtn, to: document.getElementById("card-safety"), tone, duration: 600, delay: 90, onArrive: () => FX.cardFlash(document.getElementById("card-safety"), tone, { epoch: myEpoch }) });
     });
 
     document.getElementById("btn-step-prev").addEventListener("click", () => {
@@ -2149,6 +2308,8 @@
     function triggerDemoNext() {
       // Intentionally NO visual reaction on #btn-nav-next itself
       if (demoStepTimer) return;
+      // Always dismiss previous step's persistent highlight frames on next →
+      FX.clearPersist();
       if (demoStepIndex >= DEMO_STEPS.length) return;
       const stepIdx = demoStepIndex;
       const getTarget = DEMO_STEPS[stepIdx];
@@ -2174,15 +2335,11 @@
         clearTimeout(demoStepTimer);
         demoStepTimer = null;
       }
+      FX.clearPersist();
       if (demoHistory.length === 0) return;
       const prev = demoHistory.pop();
       demoStepIndex = Math.max(0, demoStepIndex - 1);
       restoreSnapshot(prev);
-      const activePresetBtn = document.getElementById(`btn-preset-${prev.activePreset}`);
-      if (activePresetBtn) {
-        FX.cardFlash(document.getElementById("card-safety"), prev.activePreset === 1 ? "emerald" : "amber");
-        FX.cardFlash(document.getElementById("card-deadlock"), prev.activePreset === 3 ? "rose" : "sky");
-      }
     }
 
     document.getElementById("btn-nav-next").addEventListener("click", triggerDemoNext);
@@ -2203,11 +2360,11 @@
     loadPreset(1);
     setTab("trace");
     isBooting = false;
-    // Soft entrance choreography on initial load
+    // Soft entrance choreography on initial load (transient, does not persist before first step)
     requestAnimationFrame(() => {
-      FX.cardFlash(document.getElementById("card-safety"), "emerald");
-      FX.cardFlash(document.getElementById("card-deadlock"), "sky");
-      setTimeout(() => FX.cardFlash(document.getElementById("card-trace"), "emerald"), 180);
+      FX.cardFlash(document.getElementById("card-safety"), "emerald", { persist: false });
+      FX.cardFlash(document.getElementById("card-deadlock"), "sky", { persist: false });
+      setTimeout(() => FX.cardFlash(document.getElementById("card-trace"), "emerald", { persist: false }), 180);
     });
   </script>
 </body>
