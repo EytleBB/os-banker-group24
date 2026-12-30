@@ -231,27 +231,340 @@
       color: #f4f4f6;
     }
 
-    /* Subtle physical press feedback for buttons */
+    /* Subtle physical press feedback for buttons (cinematic spotlight + press dip) */
     @keyframes simPressPulse {
       0% {
         transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(244, 244, 246, 0.0);
-        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.16);
       }
-      35% {
-        transform: scale(0.94);
-        box-shadow: 0 0 0 2px rgba(244, 244, 246, 0.32), inset 0 1px 4px rgba(0, 0, 0, 0.65);
-        border-color: rgba(255, 255, 255, 0.45);
-        background-color: rgba(255, 255, 255, 0.12);
+      28% {
+        transform: scale(0.955);
+        box-shadow:
+          0 0 0 3px rgba(255, 255, 255, 0.22),
+          0 0 22px rgba(255, 255, 255, 0.26),
+          inset 0 1px 5px rgba(0, 0, 0, 0.65);
+        border-color: rgba(255, 255, 255, 0.62);
+        background-color: rgba(255, 255, 255, 0.14);
         color: #ffffff;
       }
       100% {
         transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(244, 244, 246, 0.0);
+        box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
       }
     }
     .sim-press {
-      animation: simPressPulse 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      z-index: 2;
+      animation: simPressPulse 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Stealth navigation buttons: completely inert visually on hover / active / click / focus */
+    .nav-stealth {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      color: #8e8e98;
+      cursor: pointer;
+      outline: none !important;
+      box-shadow: none !important;
+      transform: none !important;
+      transition: none !important;
+      animation: none !important;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-stealth:hover,
+    .nav-stealth:active,
+    .nav-stealth:focus,
+    .nav-stealth:focus-visible {
+      background: rgba(255, 255, 255, 0.025) !important;
+      border-color: rgba(255, 255, 255, 0.085) !important;
+      color: #8e8e98 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+
+    /* ==================================================================
+       MOTION & DEMO-VIDEO FX LAYER (strictly pointer-events: none)
+       ================================================================== */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none !important;
+      z-index: 45;
+      overflow: visible;
+    }
+
+    #fx-chips {
+      position: fixed;
+      inset: 0;
+      pointer-events: none !important;
+      z-index: 46;
+      overflow: hidden;
+    }
+
+    .fx-chip {
+      position: fixed;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -50%) scale(0.85);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      will-change: transform, opacity;
+    }
+
+    .fx-ripple {
+      transform-origin: center;
+      fill: none;
+      pointer-events: none !important;
+    }
+
+    /* Ambient breathing dots */
+    @keyframes dotPulseEmerald {
+      0%, 100% { box-shadow: 0 0 6px rgba(52, 211, 153, 0.45); }
+      50% { box-shadow: 0 0 14px rgba(52, 211, 153, 0.95), 0 0 0 3px rgba(52, 211, 153, 0.14); }
+    }
+    @keyframes dotPulseAmber {
+      0%, 100% { box-shadow: 0 0 6px rgba(251, 191, 36, 0.45); }
+      50% { box-shadow: 0 0 14px rgba(251, 191, 36, 0.95), 0 0 0 3px rgba(251, 191, 36, 0.16); }
+    }
+    @keyframes dotPulseRose {
+      0%, 100% { box-shadow: 0 0 6px rgba(244, 63, 94, 0.55); }
+      50% { box-shadow: 0 0 16px rgba(244, 63, 94, 1), 0 0 0 4px rgba(244, 63, 94, 0.2); }
+    }
+    @keyframes dotPulseSky {
+      0%, 100% { box-shadow: 0 0 6px rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.95), 0 0 0 3px rgba(56, 189, 248, 0.14); }
+    }
+    .dot-emerald { animation: dotPulseEmerald 2.8s ease-in-out infinite; }
+    .dot-amber { animation: dotPulseAmber 2.2s ease-in-out infinite; }
+    .dot-rose { animation: dotPulseRose 1.35s ease-in-out infinite; }
+    .dot-sky { animation: dotPulseSky 2.6s ease-in-out infinite; }
+
+    /* Surface border glow sweep (pseudo-element overlay, pointer-events: none) */
+    .ember-surface {
+      position: relative;
+      transition: border-color 320ms ease, box-shadow 320ms ease;
+    }
+    .ember-surface::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        115deg,
+        transparent 18%,
+        var(--fx-tint, rgba(56, 189, 248, 0.0)) 46%,
+        var(--fx-tint-bright, rgba(255, 255, 255, 0.0)) 50%,
+        var(--fx-tint, rgba(56, 189, 248, 0.0)) 54%,
+        transparent 82%
+      );
+      background-size: 260% 260%;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      pointer-events: none !important;
+      z-index: 3;
+    }
+    .ember-surface::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        420px circle at var(--fx-origin-x, 15%) 50%,
+        var(--fx-wash, rgba(56, 189, 248, 0.08)) 0%,
+        transparent 70%
+      );
+      opacity: 0;
+      pointer-events: none !important;
+      z-index: 0;
+    }
+
+    @keyframes borderSweep {
+      0% { opacity: 0; background-position: 160% 50%; }
+      14% { opacity: 1; }
+      72% { opacity: 0.9; }
+      100% { opacity: 0; background-position: -60% 50%; }
+    }
+    @keyframes surfaceWash {
+      0% { opacity: 0; }
+      20% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes cardImpact {
+      0% { transform: scale(1); }
+      22% { transform: scale(1.012); }
+      100% { transform: scale(1); }
+    }
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-3px); }
+      38% { transform: translateX(3px); }
+      58% { transform: translateX(-2px); }
+      78% { transform: translateX(1.5px); }
+    }
+
+    .fx-emerald { --fx-tint: rgba(52, 211, 153, 0.85); --fx-tint-bright: rgba(209, 250, 229, 0.95); --fx-wash: rgba(52, 211, 153, 0.12); --fx-ring: rgba(52, 211, 153, 0.42); }
+    .fx-amber   { --fx-tint: rgba(251, 191, 36, 0.88); --fx-tint-bright: rgba(254, 243, 199, 0.95); --fx-wash: rgba(251, 191, 36, 0.12); --fx-ring: rgba(251, 191, 36, 0.42); }
+    .fx-rose    { --fx-tint: rgba(244, 63, 94, 0.92);  --fx-tint-bright: rgba(255, 228, 230, 0.95); --fx-wash: rgba(244, 63, 94, 0.14);  --fx-ring: rgba(244, 63, 94, 0.48); }
+    .fx-sky     { --fx-tint: rgba(56, 189, 248, 0.88); --fx-tint-bright: rgba(224, 242, 254, 0.95); --fx-wash: rgba(56, 189, 248, 0.12); --fx-ring: rgba(56, 189, 248, 0.42); }
+
+    .fx-card-flash {
+      animation: cardImpact 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.09),
+        0 0 0 1px var(--fx-ring, rgba(56, 189, 248, 0.35)),
+        0 14px 38px rgba(0, 0, 0, 0.52),
+        0 0 28px var(--fx-wash, rgba(56, 189, 248, 0.12)) !important;
+    }
+    .fx-card-shake {
+      animation: cardShake 440ms cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
+    }
+    .fx-card-flash::before {
+      animation: borderSweep 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .fx-card-flash::after {
+      animation: surfaceWash 920ms ease-out forwards;
+    }
+
+    /* Headline crisp transition */
+    @keyframes headlinePop {
+      0% { opacity: 0.25; transform: translateY(5px); filter: blur(2px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    .headline-pop {
+      animation: headlinePop 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Numeric readout highlight pulse */
+    @keyframes valueFlash {
+      0% { color: #ffffff; text-shadow: 0 0 14px var(--fx-tint, rgba(56, 189, 248, 0.9)); transform: scale(1.1); }
+      100% { text-shadow: none; transform: scale(1); }
+    }
+    .value-flash {
+      display: inline-block;
+      animation: valueFlash 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Input well stagger pop */
+    @keyframes inputPop {
+      0% {
+        transform: scale(1);
+        border-color: rgba(255, 255, 255, 0.07);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+      }
+      35% {
+        transform: scale(1.06);
+        border-color: var(--fx-tint, rgba(56, 189, 248, 0.85));
+        box-shadow: 0 0 0 2px var(--fx-wash, rgba(56, 189, 248, 0.25)), 0 0 16px var(--fx-wash, rgba(56, 189, 248, 0.22));
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+    .input-pop {
+      animation: inputPop 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms);
+    }
+
+    /* Dual-path reveal card */
+    @keyframes dualCardReveal {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.98); border-color: rgba(255, 255, 255, 0.24); }
+      60% { opacity: 1; transform: translateY(0) scale(1); border-color: rgba(56, 189, 248, 0.38); }
+      100% { opacity: 1; transform: translateY(0) scale(1); border-color: rgba(255, 255, 255, 0.06); }
+    }
+    @keyframes dualItemIn {
+      0% { opacity: 0; transform: translateX(-8px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .dual-card-enter {
+      animation: dualCardReveal 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .dual-item-in {
+      animation: dualItemIn 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) both;
+    }
+
+    /* Matrix row horizontal scan beam */
+    @keyframes rowScan {
+      0% { background-position: 150% 0; }
+      100% { background-position: -50% 0; }
+    }
+    @keyframes rowFadeIn {
+      0% { opacity: 0.35; transform: translateX(-6px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    tr.fx-row-scan {
+      background-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--fx-wash, rgba(56, 189, 248, 0.16)) 45%,
+        var(--fx-ring, rgba(56, 189, 248, 0.26)) 50%,
+        var(--fx-wash, rgba(56, 189, 248, 0.16)) 55%,
+        transparent 100%
+      );
+      background-size: 240% 100%;
+      background-repeat: no-repeat;
+      animation:
+        rowScan 880ms cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) both,
+        rowFadeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) both;
+    }
+    tr.fx-row-beacon {
+      box-shadow: inset 2px 0 0 var(--fx-tint, rgba(56, 189, 248, 0.9));
+      background-image: linear-gradient(90deg, var(--fx-wash, rgba(56, 189, 248, 0.16)) 0%, transparent 72%);
+      transition: background-image 600ms ease, box-shadow 600ms ease;
+    }
+
+    /* Trace row staggered entrance & passing pill glow */
+    @keyframes traceRowEnter {
+      0% { opacity: 0; transform: translateY(8px); background-color: var(--fx-wash, rgba(52, 211, 153, 0.1)); }
+      55% { opacity: 1; transform: translateY(0); background-color: var(--fx-wash, rgba(52, 211, 153, 0.08)); }
+      100% { opacity: 1; transform: translateY(0); background-color: transparent; }
+    }
+    tr.fx-trace-enter {
+      animation: traceRowEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) both;
+    }
+    @keyframes checkGlow {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+      45% { box-shadow: 0 0 12px rgba(52, 211, 153, 0.45); border-color: rgba(52, 211, 153, 0.55); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .fx-check-glow {
+      animation: checkGlow 760ms ease-out var(--fx-delay, 0ms);
+    }
+
+    @keyframes tabBadgePop {
+      0% { transform: scale(1); color: #6e6e78; }
+      40% { transform: scale(1.38); color: #f4f4f6; }
+      100% { transform: scale(1); }
+    }
+    .fx-badge-pop {
+      display: inline-block;
+      animation: tabBadgePop 460ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dot-emerald, .dot-amber, .dot-rose, .dot-sky,
+      .fx-card-flash, .fx-card-shake, .fx-card-flash::before, .fx-card-flash::after,
+      .headline-pop, .value-flash, .input-pop, .dual-card-enter, .dual-item-in,
+      tr.fx-row-scan, tr.fx-trace-enter, .fx-check-glow, .fx-badge-pop, .sim-press {
+        animation: none !important;
+      }
+      #fx-layer, #fx-chips { display: none !important; }
     }
 
     /* Frosted glass toast */
@@ -266,6 +579,10 @@
 </head>
 
 <body class="bg-[#08080a] text-[#f4f4f6] min-h-screen lg:h-screen lg:overflow-hidden selection:bg-white/15 selection:text-white">
+  <!-- Non-interactive FX Flow Overlay -->
+  <svg id="fx-layer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="fx-chips" aria-hidden="true"></div>
+
   <!-- Subtle Toast -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl px-3 py-2 text-xs font-medium ember-toast flex items-center gap-2 transition-opacity">
     <span id="toast-dot" class="ember-dot dot-zinc"></span>
@@ -342,7 +659,7 @@
           </div>
           <div class="flex items-center justify-between text-[11px] px-0.5">
             <span class="text-[#6e6e78]">∑Alloc <span id="sum-alloc-display" class="font-mono tabular-nums text-[#c8c8d2] ml-1"></span></span>
-            <span class="text-[#6e6e78]">Avail <span id="avail-display" class="font-mono tabular-nums text-[#f4f4f6] font-semibold ml-1"></span></span>
+            <span id="avail-wrap" class="text-[#6e6e78]">Avail <span id="avail-display" class="font-mono tabular-nums text-[#f4f4f6] font-semibold ml-1"></span></span>
           </div>
           <p id="conservation-error" class="hidden text-[10px] text-[#f43f5e] leading-snug"></p>
         </section>
@@ -358,22 +675,22 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-4 gap-1.5">
-            <select id="req-pid" class="ember-recessed ember-select rounded-lg px-2 py-1.5 text-xs font-mono font-medium">
+          <div id="req-inputs-wrap" class="grid grid-cols-4 gap-1.5">
+            <select id="req-pid" class="req-well ember-recessed ember-select rounded-lg px-2 py-1.5 text-xs font-mono font-medium">
               <option value="0">P0</option>
               <option value="1">P1</option>
               <option value="2">P2</option>
               <option value="3">P3</option>
             </select>
-            <div class="ember-recessed rounded-lg px-2 py-1 flex flex-col">
+            <div class="req-well ember-recessed rounded-lg px-2 py-1 flex flex-col">
               <span class="text-[9px] font-mono text-[#6e6e78] leading-none">A</span>
               <input id="req-0" type="number" min="0" max="99" value="1" class="w-full font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none mt-0.5" />
             </div>
-            <div class="ember-recessed rounded-lg px-2 py-1 flex flex-col">
+            <div class="req-well ember-recessed rounded-lg px-2 py-1 flex flex-col">
               <span class="text-[9px] font-mono text-[#6e6e78] leading-none">B</span>
               <input id="req-1" type="number" min="0" max="99" value="1" class="w-full font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none mt-0.5" />
             </div>
-            <div class="ember-recessed rounded-lg px-2 py-1 flex flex-col">
+            <div class="req-well ember-recessed rounded-lg px-2 py-1 flex flex-col">
               <span class="text-[9px] font-mono text-[#6e6e78] leading-none">C</span>
               <input id="req-2" type="number" min="0" max="99" value="1" class="w-full font-mono text-xs font-semibold tabular-nums bg-transparent text-[#f4f4f6] focus:outline-none mt-0.5" />
             </div>
@@ -398,23 +715,15 @@
         </section>
       </div>
 
-      <!-- Pinned Bottom Export & Quiet Arrow Controls -->
-      <div class="shrink-0 px-4 py-2.5 bg-[#0c0c0e] border-t border-white/[0.06] space-y-2">
-        <button id="btn-export" type="button" class="ember-btn-secondary w-full py-1.5 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          导出 JSON
-        </button>
+      <!-- Pinned Bottom Quiet Arrow Controls (zero visual reaction on click) -->
+      <div class="shrink-0 px-4 py-2.5 bg-[#0c0c0e] border-t border-white/[0.06]">
         <div class="flex items-center justify-end gap-1.5">
-          <button id="btn-nav-prev" type="button" aria-label="Previous" class="ember-btn-secondary w-8 h-7 rounded-md flex items-center justify-center text-[#8e8e98]">
+          <button id="btn-nav-prev" type="button" aria-label="Previous" class="nav-stealth w-8 h-7 rounded-md flex items-center justify-center">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="m15 18-6-6 6-6" />
             </svg>
           </button>
-          <button id="btn-nav-next" type="button" aria-label="Next" class="ember-btn-secondary w-8 h-7 rounded-md flex items-center justify-center text-[#8e8e98]">
+          <button id="btn-nav-next" type="button" aria-label="Next" class="nav-stealth w-8 h-7 rounded-md flex items-center justify-center">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="m9 18 6-6-6-6" />
             </svg>
@@ -439,7 +748,7 @@
 
         <!-- Independent Status Cards (Safety vs Actual Deadlock) -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-3 shrink-0">
-          <div class="ember-surface rounded-xl px-4 py-3 flex flex-col gap-1.5">
+          <div id="card-safety" class="ember-surface rounded-xl px-4 py-3 flex flex-col gap-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-medium text-[#8e8e98]">安全性 · <span class="font-mono text-[#6e6e78]">Need</span></span>
               <span id="badge-safety" class="inline-flex items-center gap-1.5 text-[11px] font-medium">
@@ -453,7 +762,7 @@
             </div>
           </div>
 
-          <div class="ember-surface rounded-xl px-4 py-3 flex flex-col gap-1.5">
+          <div id="card-deadlock" class="ember-surface rounded-xl px-4 py-3 flex flex-col gap-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-medium text-[#8e8e98]">实际死锁 · <span class="font-mono text-[#6e6e78]">Actual Request</span></span>
               <span id="badge-deadlock" class="inline-flex items-center gap-1.5 text-[11px] font-medium">
@@ -469,7 +778,7 @@
         </section>
 
         <!-- Editable Resource Matrix -->
-        <section class="ember-surface rounded-xl overflow-hidden shrink-0">
+        <section id="card-matrix" class="ember-surface rounded-xl overflow-hidden shrink-0">
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse">
               <thead>
@@ -489,7 +798,7 @@
         </section>
 
         <!-- Bottom Tabbed Card (Trace / Log / Boundaries) -->
-        <section class="ember-surface rounded-xl overflow-hidden flex-1 min-h-0 flex flex-col">
+        <section id="card-trace" class="ember-surface rounded-xl overflow-hidden flex-1 min-h-0 flex flex-col">
           <div class="px-4 py-2 border-b border-white/[0.06] flex items-center justify-between gap-2 shrink-0">
             <!-- Segmented Tabs -->
             <div class="inline-flex items-center p-0.5 rounded-lg bg-[#09090b] border border-white/[0.06]" role="tablist">
@@ -849,6 +1158,334 @@
       };
     }
 
+    let prevStateSnapshot = {
+      avail: "",
+      sumAlloc: "",
+      safetyHeadline: "",
+      deadlockHeadline: "",
+      logCount: 0
+    };
+    let activeFxMode = null; // { kind: 'preset'|'release'|'compare'|'bankerReject'|'bankerApprove'|'direct'|'step'|'quiet', tone, beaconRows }
+    let isBooting = true;
+
+    const FX = (() => {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const PALETTE = {
+        emerald: { stroke: "#34d399", bright: "#d1fae5", glow: "rgba(52,211,153,0.7)", bg: "rgba(6,44,34,0.88)", border: "rgba(52,211,153,0.55)", text: "#a7f3d0" },
+        amber:   { stroke: "#fbbf24", bright: "#fef3c7", glow: "rgba(251,191,36,0.7)", bg: "rgba(56,36,5,0.88)",  border: "rgba(251,191,36,0.55)", text: "#fde68a" },
+        rose:    { stroke: "#f43f5e", bright: "#ffe4e6", glow: "rgba(244,63,94,0.75)", bg: "rgba(60,12,24,0.88)", border: "rgba(244,63,94,0.6)",   text: "#fecdd3" },
+        sky:     { stroke: "#38bdf8", bright: "#e0f2fe", glow: "rgba(56,189,248,0.7)", bg: "rgba(8,38,58,0.88)",  border: "rgba(56,189,248,0.55)", text: "#bae6fd" },
+        white:   { stroke: "#e4e4ec", bright: "#ffffff", glow: "rgba(255,255,255,0.55)", bg: "rgba(24,24,28,0.9)", border: "rgba(255,255,255,0.35)", text: "#f4f4f6" }
+      };
+
+      const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const getLayer = () => document.getElementById("fx-layer");
+      const getChips = () => document.getElementById("fx-chips");
+
+      function ensureDefs(svg) {
+        if (svg.querySelector("#fx-glow")) return;
+        const defs = document.createElementNS(SVG_NS, "defs");
+        defs.innerHTML = `
+          <filter id="fx-glow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.2" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        `;
+        svg.appendChild(defs);
+      }
+
+      function toRect(target) {
+        if (!target) return null;
+        if (typeof target.left === "number" && typeof target.width === "number") return target;
+        if (typeof target.getBoundingClientRect === "function") {
+          const r = target.getBoundingClientRect();
+          if (r.width === 0 && r.height === 0) return null;
+          return r;
+        }
+        return null;
+      }
+
+      function edgeAnchor(fromRect, toRect) {
+        const fx = fromRect.left + fromRect.width / 2;
+        const fy = fromRect.top + fromRect.height / 2;
+        const tx = toRect.left + toRect.width / 2;
+        const ty = toRect.top + toRect.height / 2;
+        const dx = tx - fx;
+        const dy = ty - fy;
+        let sx = fx, sy = fy, ex = tx, ey = ty;
+        if (Math.abs(dx) > Math.abs(dy) * 0.85) {
+          sx = dx > 0 ? fromRect.right - 2 : fromRect.left + 2;
+          ex = dx > 0 ? toRect.left + 2 : toRect.right - 2;
+        } else {
+          sy = dy > 0 ? fromRect.bottom - 2 : fromRect.top + 2;
+          ey = dy > 0 ? toRect.top + 2 : toRect.bottom - 2;
+        }
+        return { sx, sy, ex, ey, fx, fy, tx, ty };
+      }
+
+      function ripple(x, y, tone = "sky", delay = 0, maxR = 26) {
+        if (reduced()) return;
+        const svg = getLayer();
+        if (!svg) return;
+        const pal = PALETTE[tone] || PALETTE.sky;
+        setTimeout(() => {
+          const c = document.createElementNS(SVG_NS, "circle");
+          c.setAttribute("cx", x);
+          c.setAttribute("cy", y);
+          c.setAttribute("r", "4");
+          c.setAttribute("stroke", pal.stroke);
+          c.setAttribute("stroke-width", "1.8");
+          c.setAttribute("class", "fx-ripple");
+          svg.appendChild(c);
+          const start = performance.now();
+          const dur = 540;
+          function tick(now) {
+            const t = Math.min(1, (now - start) / dur);
+            const ease = 1 - Math.pow(1 - t, 3);
+            c.setAttribute("r", String(4 + (maxR - 4) * ease));
+            c.setAttribute("stroke-opacity", String((1 - ease) * 0.85));
+            c.setAttribute("stroke-width", String(1.8 - 1.2 * ease));
+            if (t < 1) requestAnimationFrame(tick);
+            else c.remove();
+          }
+          requestAnimationFrame(tick);
+        }, delay);
+      }
+
+      function targetHalo(el, tone = "sky") {
+        if (reduced()) return;
+        const svg = getLayer();
+        const r = toRect(el);
+        if (!svg || !r) return;
+        const pal = PALETTE[tone] || PALETTE.sky;
+        const pad = 4;
+        const rect = document.createElementNS(SVG_NS, "rect");
+        rect.setAttribute("x", r.left - pad);
+        rect.setAttribute("y", r.top - pad);
+        rect.setAttribute("width", r.width + pad * 2);
+        rect.setAttribute("height", r.height + pad * 2);
+        rect.setAttribute("rx", "10");
+        rect.setAttribute("fill", "none");
+        rect.setAttribute("stroke", pal.stroke);
+        rect.setAttribute("stroke-width", "2");
+        rect.setAttribute("filter", "url(#fx-glow)");
+        ensureDefs(svg);
+        svg.appendChild(rect);
+        const start = performance.now();
+        const dur = 580;
+        function tick(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          const expand = ease * 9;
+          rect.setAttribute("x", String(r.left - pad - expand));
+          rect.setAttribute("y", String(r.top - pad - expand));
+          rect.setAttribute("width", String(r.width + (pad + expand) * 2));
+          rect.setAttribute("height", String(r.height + (pad + expand) * 2));
+          rect.setAttribute("rx", String(10 + expand * 0.45));
+          rect.setAttribute("stroke-opacity", String((1 - ease) * 0.9));
+          rect.setAttribute("stroke-width", String(2.2 - 1.4 * ease));
+          if (t < 1) requestAnimationFrame(tick);
+          else rect.remove();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function stream({ from, to, tone = "sky", duration = 660, delay = 0, label = "", bend = 0, useCenters = false, onArrive = null }) {
+        if (reduced()) {
+          if (onArrive) setTimeout(onArrive, delay);
+          return;
+        }
+        const svg = getLayer();
+        const chipsLayer = getChips();
+        const fr = toRect(from);
+        const tr = toRect(to);
+        if (!svg || !fr || !tr) {
+          if (onArrive) setTimeout(onArrive, delay);
+          return;
+        }
+        ensureDefs(svg);
+        const pal = PALETTE[tone] || PALETTE.sky;
+        const a = edgeAnchor(fr, tr);
+        const sx = useCenters ? a.fx : a.sx;
+        const sy = useCenters ? a.fy : a.sy;
+        const ex = useCenters ? a.tx : a.ex;
+        const ey = useCenters ? a.ty : a.ey;
+        const dx = ex - sx;
+        const dy = ey - sy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const nx = -dy / dist;
+        const ny = dx / dist;
+        const curveOffset = bend || (dx >= 0 ? -Math.min(72, dist * 0.19) : Math.min(72, dist * 0.22));
+        const c1x = sx + dx * 0.34 + nx * curveOffset;
+        const c1y = sy + dy * 0.34 + ny * curveOffset;
+        const c2x = sx + dx * 0.72 + nx * curveOffset * 0.7;
+        const c2y = sy + dy * 0.72 + ny * curveOffset * 0.7;
+        const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+
+        setTimeout(() => {
+          const g = document.createElementNS(SVG_NS, "g");
+          g.style.pointerEvents = "none";
+
+          const glowPath = document.createElementNS(SVG_NS, "path");
+          glowPath.setAttribute("d", d);
+          glowPath.setAttribute("fill", "none");
+          glowPath.setAttribute("stroke", pal.stroke);
+          glowPath.setAttribute("stroke-width", "5");
+          glowPath.setAttribute("stroke-linecap", "round");
+          glowPath.setAttribute("stroke-opacity", "0.26");
+          glowPath.setAttribute("filter", "url(#fx-glow)");
+
+          const corePath = document.createElementNS(SVG_NS, "path");
+          corePath.setAttribute("d", d);
+          corePath.setAttribute("fill", "none");
+          corePath.setAttribute("stroke", pal.stroke);
+          corePath.setAttribute("stroke-width", "2");
+          corePath.setAttribute("stroke-linecap", "round");
+
+          const arrowHead = document.createElementNS(SVG_NS, "path");
+          arrowHead.setAttribute("d", "M -8 -4.5 L 1 0 L -8 4.5");
+          arrowHead.setAttribute("fill", "none");
+          arrowHead.setAttribute("stroke", pal.bright);
+          arrowHead.setAttribute("stroke-width", "2.1");
+          arrowHead.setAttribute("stroke-linecap", "round");
+          arrowHead.setAttribute("stroke-linejoin", "round");
+
+          const dot = document.createElementNS(SVG_NS, "circle");
+          dot.setAttribute("r", "3.4");
+          dot.setAttribute("fill", pal.bright);
+          dot.setAttribute("filter", "url(#fx-glow)");
+
+          g.appendChild(glowPath);
+          g.appendChild(corePath);
+          g.appendChild(arrowHead);
+          g.appendChild(dot);
+          svg.appendChild(g);
+
+          const totalLen = corePath.getTotalLength();
+          corePath.style.strokeDasharray = `${totalLen} ${totalLen}`;
+          glowPath.style.strokeDasharray = `${totalLen} ${totalLen}`;
+
+          let chip = null;
+          if (label && chipsLayer) {
+            chip = document.createElement("div");
+            chip.className = "fx-chip";
+            chip.textContent = label;
+            chip.style.color = pal.text;
+            chip.style.background = pal.bg;
+            chip.style.border = `1px solid ${pal.border}`;
+            chipsLayer.appendChild(chip);
+          }
+
+          let arrived = false;
+          const start = performance.now();
+          const drawDur = duration;
+          const fadeDur = 420;
+          const totalDur = drawDur + fadeDur;
+
+          function tick(now) {
+            const elapsed = now - start;
+            if (elapsed <= drawDur) {
+              const u = Math.min(1, elapsed / drawDur);
+              const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+              const len = e * totalLen;
+              corePath.style.strokeDashoffset = String(totalLen - len);
+              glowPath.style.strokeDashoffset = String(totalLen - len);
+
+              const pt = corePath.getPointAtLength(len);
+              const prevPt = corePath.getPointAtLength(Math.max(0, len - 3));
+              const angle = (Math.atan2(pt.y - prevPt.y, pt.x - prevPt.x) * 180) / Math.PI;
+              dot.setAttribute("cx", pt.x.toFixed(1));
+              dot.setAttribute("cy", pt.y.toFixed(1));
+              arrowHead.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+              arrowHead.setAttribute("stroke-opacity", u > 0.06 ? "1" : "0");
+
+              if (chip) {
+                const scale = u < 0.15 ? 0.7 + (u / 0.15) * 0.35 : u > 0.85 ? 1.05 - ((u - 0.85) / 0.15) * 0.25 : 1.02;
+                const op = u < 0.12 ? u / 0.12 : u > 0.86 ? (1 - u) / 0.14 : 1;
+                chip.style.transform = `translate(${pt.x.toFixed(1)}px, ${(pt.y - 16).toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(2)})`;
+                chip.style.opacity = String(op.toFixed(2));
+              }
+            } else {
+              if (!arrived) {
+                arrived = true;
+                ripple(ex, ey, tone, 0, 28);
+                if (chip) { chip.remove(); chip = null; }
+                if (onArrive) onArrive();
+              }
+              const f = Math.min(1, (elapsed - drawDur) / fadeDur);
+              const easeF = 1 - Math.pow(1 - f, 2);
+              const remain = (1 - easeF) * totalLen;
+              corePath.style.strokeDashoffset = String(-(totalLen - remain));
+              glowPath.style.strokeDashoffset = String(-(totalLen - remain));
+              g.style.opacity = String((1 - easeF).toFixed(2));
+              dot.setAttribute("opacity", String(Math.max(0, 1 - f * 2.5)));
+            }
+
+            if (elapsed < totalDur) {
+              requestAnimationFrame(tick);
+            } else {
+              if (chip) chip.remove();
+              g.remove();
+            }
+          }
+          requestAnimationFrame(tick);
+        }, delay);
+      }
+
+      function cardFlash(el, tone = "sky", opts = {}) {
+        if (!el || reduced()) return;
+        el.classList.remove("fx-emerald", "fx-amber", "fx-rose", "fx-sky", "fx-card-flash", "fx-card-shake");
+        el.style.setProperty("--fx-origin-x", opts.originX || "18%");
+        void el.offsetWidth;
+        el.classList.add(`fx-${tone}`, "fx-card-flash");
+        if (opts.shake) el.classList.add("fx-card-shake");
+        clearTimeout(el._fxTimer);
+        el._fxTimer = setTimeout(() => {
+          el.classList.remove("fx-card-flash", "fx-card-shake");
+        }, 1050);
+      }
+
+      function pulseText(el, tone = "sky") {
+        if (!el || reduced()) return;
+        el.classList.remove("fx-emerald", "fx-amber", "fx-rose", "fx-sky", "value-flash");
+        void el.offsetWidth;
+        el.classList.add(`fx-${tone}`, "value-flash");
+        clearTimeout(el._fxTimer);
+        el._fxTimer = setTimeout(() => el.classList.remove("value-flash"), 700);
+      }
+
+      function popHeadline(el) {
+        if (!el || reduced()) return;
+        el.classList.remove("headline-pop");
+        void el.offsetWidth;
+        el.classList.add("headline-pop");
+      }
+
+      function staggerInputs(tone = "sky") {
+        if (reduced()) return;
+        document.querySelectorAll(".req-well").forEach((el, idx) => {
+          el.classList.remove("fx-emerald", "fx-amber", "fx-rose", "fx-sky", "input-pop");
+          el.style.setProperty("--fx-delay", `${idx * 65}ms`);
+          void el.offsetWidth;
+          el.classList.add(`fx-${tone}`, "input-pop");
+          clearTimeout(el._fxTimer);
+          el._fxTimer = setTimeout(() => el.classList.remove("input-pop"), 900);
+        });
+      }
+
+      function popBadge(el) {
+        if (!el || reduced()) return;
+        el.classList.remove("fx-badge-pop");
+        void el.offsetWidth;
+        el.classList.add("fx-badge-pop");
+      }
+
+      return { stream, targetHalo, ripple, cardFlash, pulseText, popHeadline, staggerInputs, popBadge };
+    })();
+
     function loadPreset(num) {
       const preset = PRESETS[num];
       state.activePreset = num;
@@ -857,8 +1494,76 @@
       state.visibleSteps = 99;
       state.lastDualPath = null;
       addLog(`载入${preset.name}`, preset.desc, "PRESET");
+
+      const tone = num === 1 ? "emerald" : num === 2 ? "amber" : "rose";
+      const beaconRows = num === 2 ? { 1: "sky" } : num === 3 ? { 0: "rose", 1: "rose", 2: "rose", 3: "rose" } : null;
+      activeFxMode = { kind: "preset", num, tone, beaconRows };
       render();
       showToast(`已载入 ${preset.name}`, num === 1 ? "success" : num === 2 ? "warn" : "error");
+
+      if (!isBooting) {
+        const srcBtn = document.getElementById(`btn-preset-${num}`);
+        const cardSafety = document.getElementById("card-safety");
+        const cardDeadlock = document.getElementById("card-deadlock");
+        const cardMatrix = document.getElementById("card-matrix");
+        const cardTrace = document.getElementById("card-trace");
+        if (num === 1) {
+          FX.stream({ from: srcBtn, to: cardSafety, tone: "emerald", duration: 580, onArrive: () => FX.cardFlash(cardSafety, "emerald") });
+          FX.stream({ from: srcBtn, to: cardDeadlock, tone: "sky", duration: 640, delay: 70, onArrive: () => FX.cardFlash(cardDeadlock, "sky") });
+          FX.stream({ from: srcBtn, to: cardTrace, tone: "emerald", duration: 680, delay: 110, onArrive: () => FX.cardFlash(cardTrace, "emerald") });
+        } else if (num === 2) {
+          FX.stream({
+            from: srcBtn,
+            to: cardSafety,
+            tone: "amber",
+            duration: 620,
+            label: "不安全",
+            onArrive: () => FX.cardFlash(cardSafety, "amber")
+          });
+          FX.stream({
+            from: srcBtn,
+            to: cardDeadlock,
+            tone: "sky",
+            duration: 720,
+            delay: 90,
+            label: "未死锁",
+            bend: -48,
+            onArrive: () => FX.cardFlash(cardDeadlock, "sky")
+          });
+          setTimeout(() => {
+            const p1Row = document.querySelector('#matrix-tbody tr[data-row="1"]');
+            FX.stream({ from: cardDeadlock, to: p1Row || cardMatrix, tone: "sky", duration: 540, label: "P1 (1,0,1)", onArrive: () => FX.cardFlash(cardMatrix, "sky") });
+          }, 260);
+        } else {
+          FX.stream({
+            from: srcBtn,
+            to: cardSafety,
+            tone: "amber",
+            duration: 580,
+            onArrive: () => FX.cardFlash(cardSafety, "amber")
+          });
+          FX.stream({
+            from: srcBtn,
+            to: cardDeadlock,
+            tone: "rose",
+            duration: 680,
+            delay: 80,
+            label: "已死锁",
+            bend: -44,
+            onArrive: () => FX.cardFlash(cardDeadlock, "rose", { shake: true })
+          });
+          FX.stream({
+            from: srcBtn,
+            to: cardMatrix,
+            tone: "rose",
+            duration: 620,
+            delay: 140,
+            label: "阻塞 ×4",
+            onArrive: () => FX.cardFlash(cardMatrix, "rose", { shake: true })
+          });
+        }
+      }
+      activeFxMode = null;
     }
 
     function setTab(tab) {
@@ -920,51 +1625,79 @@
       // Safety Card
       const dotSafety = document.getElementById("dot-safety");
       const labelSafety = document.getElementById("label-safety");
+      const safetyHeadlineEl = document.getElementById("safety-headline");
+      const safetyDetailEl = document.getElementById("safety-detail");
       if (safety.invalid) {
         dotSafety.className = "ember-dot dot-zinc";
         labelSafety.textContent = "无法检查";
         labelSafety.className = "text-[#8e8e98]";
-        document.getElementById("safety-headline").textContent = "输入非法";
-        document.getElementById("safety-detail").textContent = safety.stopReason;
+        safetyHeadlineEl.textContent = "输入非法";
+        safetyDetailEl.textContent = safety.stopReason;
       } else if (safety.safe) {
         dotSafety.className = "ember-dot dot-emerald";
         labelSafety.textContent = "安全 Safe";
         labelSafety.className = "text-[#34d399]";
-        document.getElementById("safety-headline").textContent = safety.sequence.join(" → ") || "全部已结束";
-        document.getElementById("safety-detail").textContent = `回收至 ${vecStr(state.total)}`;
+        safetyHeadlineEl.textContent = safety.sequence.join(" → ") || "全部已结束";
+        safetyDetailEl.textContent = `回收至 ${vecStr(state.total)}`;
       } else {
         dotSafety.className = "ember-dot dot-amber";
         labelSafety.textContent = "不安全 Unsafe";
         labelSafety.className = "text-[#fbbf24]";
-        document.getElementById("safety-headline").textContent = "无安全序列";
-        document.getElementById("safety-detail").textContent = `第 ${safety.steps.length} 步停止`;
+        safetyHeadlineEl.textContent = "无安全序列";
+        safetyDetailEl.textContent = `第 ${safety.steps.length} 步停止`;
       }
 
       // Deadlock Card
       const dotDl = document.getElementById("dot-deadlock");
       const labelDl = document.getElementById("label-deadlock");
+      const dlHeadlineEl = document.getElementById("deadlock-headline");
+      const dlDetailEl = document.getElementById("deadlock-detail");
       if (deadlock.invalid) {
         dotDl.className = "ember-dot dot-zinc";
         labelDl.textContent = "无法检测";
         labelDl.className = "text-[#8e8e98]";
-        document.getElementById("deadlock-headline").textContent = "输入非法";
-        document.getElementById("deadlock-detail").textContent = deadlock.summary;
+        dlHeadlineEl.textContent = "输入非法";
+        dlDetailEl.textContent = deadlock.summary;
       } else if (deadlock.deadlocked) {
         dotDl.className = "ember-dot dot-rose";
         labelDl.textContent = "已死锁 Deadlock";
         labelDl.className = "text-[#f43f5e]";
-        document.getElementById("deadlock-headline").textContent = deadlock.blockedIds.join("、");
-        document.getElementById("deadlock-detail").textContent = "请求均超 Available";
+        dlHeadlineEl.textContent = deadlock.blockedIds.join("、");
+        dlDetailEl.textContent = "请求均超 Available";
       } else {
         dotDl.className = "ember-dot dot-sky";
         labelDl.textContent = "未死锁 Active";
         labelDl.className = "text-[#38bdf8]";
-        document.getElementById("deadlock-headline").textContent = safety.safe ? "无阻塞僵局" : "不安全但未死锁";
-        document.getElementById("deadlock-detail").textContent = deadlock.runnableIds.length ? `可推进 ${deadlock.runnableIds.join("→")}` : "已全部释放";
+        dlHeadlineEl.textContent = safety.safe ? "无阻塞僵局" : "不安全但未死锁";
+        dlDetailEl.textContent = deadlock.runnableIds.length ? `可推进 ${deadlock.runnableIds.join("→")}` : "已全部释放";
       }
+
+      // Value & headline transition pulses (skip on silent keystroke edits if unchanged)
+      const availStr = vecStr(metrics.available);
+      const sumAllocStr = vecStr(metrics.sumAlloc);
+      const shouldPulse = Boolean(activeFxMode) && activeFxMode.kind !== "quiet";
+      if (!isBooting) {
+        if (prevStateSnapshot.avail && prevStateSnapshot.avail !== availStr) {
+          FX.pulseText(document.getElementById("avail-display"), safety.safe ? "emerald" : deadlock.deadlocked ? "rose" : "amber");
+        }
+        if (prevStateSnapshot.sumAlloc && prevStateSnapshot.sumAlloc !== sumAllocStr) {
+          FX.pulseText(document.getElementById("sum-alloc-display"), "sky");
+        }
+        if (shouldPulse && prevStateSnapshot.safetyHeadline !== safetyHeadlineEl.textContent) {
+          FX.popHeadline(safetyHeadlineEl);
+        }
+        if (shouldPulse && prevStateSnapshot.deadlockHeadline !== dlHeadlineEl.textContent) {
+          FX.popHeadline(dlHeadlineEl);
+        }
+      }
+      prevStateSnapshot.avail = availStr;
+      prevStateSnapshot.sumAlloc = sumAllocStr;
+      prevStateSnapshot.safetyHeadline = safetyHeadlineEl.textContent;
+      prevStateSnapshot.deadlockHeadline = dlHeadlineEl.textContent;
 
       // Resource Matrix
       const tbody = document.getElementById("matrix-tbody");
+      const fxRowMode = activeFxMode;
       tbody.innerHTML = state.processes.map((p, idx) => {
         const need = metrics.needs[idx];
         const isBlocked = deadlock.blockedIds.includes(p.id);
@@ -991,8 +1724,19 @@
           </div>
         `;
 
+        let rowClasses = `transition hover:bg-white/[0.018] ${p.released ? "opacity-50" : ""}`;
+        let rowStyle = "";
+        if (fxRowMode && (fxRowMode.kind === "preset" || fxRowMode.kind === "direct")) {
+          const rowTone = (fxRowMode.beaconRows && fxRowMode.beaconRows[idx]) || fxRowMode.tone || "sky";
+          rowClasses += ` fx-row-scan fx-${rowTone}`;
+          rowStyle = `style="--fx-delay: ${idx * 65}ms"`;
+        }
+        if (fxRowMode && fxRowMode.beaconRows && fxRowMode.beaconRows[idx]) {
+          rowClasses += ` fx-row-beacon fx-${fxRowMode.beaconRows[idx]}`;
+        }
+
         return `
-          <tr class="transition hover:bg-white/[0.018] ${p.released ? "opacity-50" : ""}">
+          <tr data-row="${idx}" class="${rowClasses}" ${rowStyle}>
             <td class="py-2 pl-4 pr-2 font-mono font-semibold text-[#f4f4f6] whitespace-nowrap">${p.id}</td>
             <td class="py-2 px-2 text-center whitespace-nowrap">${renderTriplet("alloc", p.alloc, p.released)}</td>
             <td class="py-2 px-2 text-center whitespace-nowrap">${renderTriplet("max", p.max, p.released)}</td>
@@ -1015,25 +1759,29 @@
       if (totalSteps > 0 && state.visibleSteps < 1) state.visibleSteps = 1;
       document.getElementById("step-indicator").textContent = totalSteps === 0 ? "0 / 0" : `${state.visibleSteps} / ${totalSteps}`;
 
+      const animateTrace = Boolean(activeFxMode) && ["preset", "release", "bankerApprove", "direct", "step"].includes(activeFxMode.kind);
+      const traceTone = safety.safe ? "emerald" : "amber";
       const traceBody = document.getElementById("trace-tbody");
       if (totalSteps === 0) {
         traceBody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-[#6e6e78] text-xs">${safety.stopReason || "所有进程均已完成释放"}</td></tr>`;
       } else {
-        traceBody.innerHTML = safety.steps.slice(0, state.visibleSteps).map((s) => {
-          const checksHtml = s.checks.map((c) => `
+        traceBody.innerHTML = safety.steps.slice(0, state.visibleSteps).map((s, rIdx) => {
+          const checksHtml = s.checks.map((c, cIdx) => `
             <span class="inline-flex items-center mr-1 px-1.5 py-0.5 rounded font-mono text-[10px] border whitespace-nowrap ${
               c.ok
-                ? "bg-[#34d399]/[0.08] text-[#34d399] border-[#34d399]/20"
+                ? `bg-[#34d399]/[0.08] text-[#34d399] border-[#34d399]/20 ${animateTrace ? "fx-check-glow" : ""}`
                 : "bg-white/[0.025] text-[#6e6e78] border-white/[0.05]"
-            }">
+            }" ${animateTrace && c.ok ? `style="--fx-delay: ${rIdx * 95 + cIdx * 55 + 140}ms"` : ""}>
               ${c.id}:${c.need.join(",")}${c.ok ? " ✓" : " ×"}
             </span>
           `).join("");
           const finishHtml = s.finish.map((f, i) => `
             <span class="inline-block mr-1 font-mono text-[10px] ${f ? "text-[#34d399]" : "text-[#585862]"}">P${i}:${f ? "T" : "F"}</span>
           `).join("");
+          const trClass = `${s.failed ? "bg-[#fbbf24]/[0.04]" : "hover:bg-white/[0.015]"} ${animateTrace ? `fx-trace-enter fx-${s.failed ? "amber" : traceTone}` : ""}`;
+          const trStyle = animateTrace ? `style="--fx-delay: ${rIdx * 85}ms"` : "";
           return `
-            <tr class="${s.failed ? "bg-[#fbbf24]/[0.04]" : "hover:bg-white/[0.015]"}">
+            <tr class="${trClass}" ${trStyle}>
               <td class="py-2 pl-4 pr-2 font-mono text-[#8e8e98] whitespace-nowrap">0${s.step}</td>
               <td class="py-2 px-2 font-mono tabular-nums text-[#e4e4ec] whitespace-nowrap">${vecStr(s.workBefore)}</td>
               <td class="py-2 px-2 whitespace-nowrap">${checksHtml}</td>
@@ -1049,7 +1797,12 @@
       renderDualPath();
 
       // Operation Log
-      document.getElementById("log-count").textContent = String(state.logs.length);
+      const logCountEl = document.getElementById("log-count");
+      logCountEl.textContent = String(state.logs.length);
+      if (!isBooting && state.logs.length > prevStateSnapshot.logCount) {
+        FX.popBadge(logCountEl);
+      }
+      prevStateSnapshot.logCount = state.logs.length;
       const logList = document.getElementById("log-list");
       if (state.logs.length === 0) {
         logList.innerHTML = `<div class="text-[#6e6e78] text-center py-6">暂无操作记录</div>`;
@@ -1106,17 +1859,24 @@
       const bankerDot = dp.trialSafety && dp.trialSafety.safe ? "dot-emerald" : "dot-rose";
       const directDot = !dp.leqNeed || !dp.leqAvail ? "dot-rose" : dp.trialSafety.safe ? "dot-emerald" : "dot-amber";
 
+      const animateDual = activeFxMode && (activeFxMode.kind === "compare" || activeFxMode.kind === "bankerReject" || activeFxMode.kind === "bankerApprove" || activeFxMode.kind === "direct");
+      box.classList.remove("dual-card-enter");
+      if (animateDual) {
+        void box.offsetWidth;
+        box.classList.add("dual-card-enter");
+      }
+
       box.innerHTML = `
-        <div class="flex items-center justify-between text-[10px] pb-1.5 border-b border-white/[0.06]">
+        <div class="flex items-center justify-between text-[10px] pb-1.5 border-b border-white/[0.06] ${animateDual ? "dual-item-in" : ""}" style="--fx-delay: 0ms">
           <span class="font-mono font-semibold text-[#e4e4ec]">${dp.procId} 申请 ${vecStr(dp.reqVec)}</span>
           <span class="font-mono text-[#6e6e78]">原 ${vecStr(dp.origAvail)}</span>
         </div>
         <div class="space-y-2 pt-0.5">
-          <div>
+          <div class="${animateDual ? "dual-item-in" : ""}" style="--fx-delay: 90ms">
             <div class="flex items-center gap-1.5 text-[#c8c8d2] font-medium"><span class="ember-dot ${bankerDot}"></span>路径 A · 银行家算法</div>
             <div class="text-[#8e8e98] pl-3 mt-0.5 font-mono text-[10.5px]">${bankerText}</div>
           </div>
-          <div>
+          <div class="${animateDual ? "dual-item-in" : ""}" style="--fx-delay: 190ms">
             <div class="flex items-center gap-1.5 text-[#c8c8d2] font-medium"><span class="ember-dot ${directDot}"></span>路径 B · 直接分配</div>
             <div class="text-[#8e8e98] pl-3 mt-0.5 font-mono text-[10.5px]">${directText}</div>
           </div>
@@ -1145,6 +1905,7 @@
     document.getElementById("matrix-tbody").addEventListener("click", (e) => {
       const btn = e.target.closest(".release-btn");
       if (!btn || btn.disabled) return;
+      const originRect = btn.getBoundingClientRect();
       const pid = parseInt(btn.dataset.release, 10);
       const p = state.processes[pid];
       const releasedAlloc = [...p.alloc];
@@ -1160,8 +1921,41 @@
         `新 Available=${vecStr(newMetrics.available)}，${newSafety.safe ? "恢复安全状态（" + newSafety.sequence.join(" → ") + "）" : "仍为不安全状态"}`,
         "RELEASE"
       );
+      activeFxMode = { kind: "release", tone: newSafety.safe ? "emerald" : "amber" };
       render();
+      activeFxMode = null;
       showToast(`${p.id} 已释放 ${vecStr(releasedAlloc)}，Available=${vecStr(newMetrics.available)}`, "success");
+
+      const availWrap = document.getElementById("avail-wrap");
+      const cardSafety = document.getElementById("card-safety");
+      const cardTrace = document.getElementById("card-trace");
+      FX.stream({
+        from: originRect,
+        to: availWrap,
+        tone: "emerald",
+        duration: 620,
+        label: `+${vecStr(releasedAlloc)}`,
+        onArrive: () => {
+          FX.pulseText(document.getElementById("avail-display"), "emerald");
+          FX.stream({
+            from: availWrap,
+            to: cardSafety,
+            tone: newSafety.safe ? "emerald" : "amber",
+            duration: 540,
+            label: newSafety.safe ? "恢复安全" : "仍不安全",
+            onArrive: () => FX.cardFlash(cardSafety, newSafety.safe ? "emerald" : "amber")
+          });
+        }
+      });
+      FX.stream({
+        from: originRect,
+        to: cardTrace,
+        tone: newSafety.safe ? "emerald" : "amber",
+        duration: 660,
+        delay: 140,
+        bend: 38,
+        onArrive: () => FX.cardFlash(cardTrace, newSafety.safe ? "emerald" : "amber")
+      });
     });
 
     document.querySelectorAll(".total-input").forEach((input, idx) => {
@@ -1192,6 +1986,16 @@
       document.getElementById("req-1").value = "1";
       document.getElementById("req-2").value = "1";
       showToast("已填入基准请求 P0 = (1, 1, 1)", "info");
+      FX.stream({
+        from: document.getElementById("btn-fill-benchmark"),
+        to: document.getElementById("req-inputs-wrap"),
+        tone: "sky",
+        duration: 460,
+        label: "P0(1,1,1)",
+        useCenters: true,
+        bend: -34,
+        onArrive: () => FX.staggerInputs("sky")
+      });
     });
 
     document.getElementById("btn-compare").addEventListener("click", () => {
@@ -1200,13 +2004,30 @@
       if (!state.lastDualPath.error) {
         addLog(`双路径推演：${state.lastDualPath.procId} 请求 ${vecStr(reqVec)}`, "已并列对比银行家算法与直接分配（状态未修改）。", "EDIT");
       }
+      activeFxMode = { kind: "compare", tone: "sky" };
       render();
+      activeFxMode = null;
+      const box = document.getElementById("dual-path-box");
+      if (state.lastDualPath && !state.lastDualPath.error) {
+        FX.stream({
+          from: document.getElementById("btn-compare"),
+          to: box,
+          tone: "sky",
+          duration: 480,
+          label: "对比 A / B",
+          bend: 32,
+          onArrive: () => FX.ripple(box.getBoundingClientRect().left + box.getBoundingClientRect().width / 2, box.getBoundingClientRect().top + 14, "sky", 0, 30)
+        });
+      }
     });
 
     document.getElementById("btn-apply-banker").addEventListener("click", () => {
       const { pid, reqVec } = readRequestInputs();
       const dp = evaluateDualPath(pid, reqVec);
       state.lastDualPath = dp;
+      const srcBtn = document.getElementById("btn-apply-banker");
+      const cardSafety = document.getElementById("card-safety");
+      const availWrap = document.getElementById("avail-wrap");
       if (dp.error) {
         renderDualPath();
         showToast(dp.error, "error");
@@ -1215,8 +2036,11 @@
       if (!dp.leqNeed || !dp.leqAvail) {
         const reason = !dp.leqNeed ? `超出 Need ${vecStr(dp.origNeed)}` : `超出 Available ${vecStr(dp.origAvail)}`;
         addLog(`银行家拒绝：${dp.procId} 请求 ${vecStr(reqVec)}`, `${reason}，原状态保持不变。`, "REJECT");
+        activeFxMode = { kind: "bankerReject", tone: "rose" };
         render();
+        activeFxMode = null;
         showToast(`拒绝：${reason}`, "error");
+        FX.stream({ from: srcBtn, to: availWrap, tone: "rose", duration: 500, label: "拒绝", onArrive: () => FX.pulseText(document.getElementById("avail-display"), "rose") });
         return;
       }
       if (!dp.trialSafety.safe) {
@@ -1225,8 +2049,41 @@
           `试分配后 Available'=${vecStr(dp.trialAvail)} 无安全序列，已回滚至 ${vecStr(dp.origAvail)}。`,
           "REJECT"
         );
+        activeFxMode = { kind: "bankerReject", tone: "rose" };
         render();
+        activeFxMode = null;
         showToast("试分配后不安全，已拒绝并回滚", "warn");
+        FX.stream({
+          from: srcBtn,
+          to: cardSafety,
+          tone: "amber",
+          duration: 540,
+          label: `试探 ${vecStr(dp.trialAvail)}`,
+          onArrive: () => {
+            FX.cardFlash(cardSafety, "amber", { shake: true });
+            FX.stream({
+              from: cardSafety,
+              to: availWrap,
+              tone: "rose",
+              duration: 620,
+              delay: 140,
+              label: `回滚 ${vecStr(dp.origAvail)}`,
+              bend: 52,
+              onArrive: () => {
+                FX.pulseText(document.getElementById("avail-display"), "emerald");
+                FX.ripple(availWrap.getBoundingClientRect().left + availWrap.getBoundingClientRect().width / 2, availWrap.getBoundingClientRect().top + 8, "emerald", 0, 26);
+              }
+            });
+          }
+        });
+        FX.stream({
+          from: srcBtn,
+          to: document.getElementById("log-count"),
+          tone: "rose",
+          duration: 680,
+          delay: 260,
+          bend: 32
+        });
         return;
       }
       state.processes = dp.trialProcs;
@@ -1236,14 +2093,18 @@
         `新 Available=${vecStr(dp.trialAvail)}，安全序列：${dp.trialSafety.sequence.join(" → ")}。`,
         "BANKER"
       );
+      activeFxMode = { kind: "bankerApprove", tone: "emerald" };
       render();
+      activeFxMode = null;
       showToast(`已批准 ${dp.procId} 请求 ${vecStr(reqVec)}`, "success");
+      FX.stream({ from: srcBtn, to: cardSafety, tone: "emerald", duration: 560, label: `批准 ${vecStr(reqVec)}`, onArrive: () => FX.cardFlash(cardSafety, "emerald") });
     });
 
     document.getElementById("btn-apply-direct").addEventListener("click", () => {
       const { pid, reqVec } = readRequestInputs();
       const dp = evaluateDualPath(pid, reqVec);
       state.lastDualPath = dp;
+      const srcBtn = document.getElementById("btn-apply-direct");
       if (dp.error) {
         renderDualPath();
         showToast(dp.error, "error");
@@ -1252,7 +2113,9 @@
       if (!dp.leqNeed || !dp.leqAvail) {
         const reason = !dp.leqNeed ? `超出 Need ${vecStr(dp.origNeed)}` : `超出 Available ${vecStr(dp.origAvail)}`;
         addLog(`直接分配失败：${dp.procId} 请求 ${vecStr(reqVec)}`, `${reason}。`, "REJECT");
+        activeFxMode = { kind: "bankerReject", tone: "rose" };
         render();
+        activeFxMode = null;
         showToast(`无法直接分配：${reason}`, "error");
         return;
       }
@@ -1263,55 +2126,38 @@
         `未做安全性检查，Available=${vecStr(dp.trialAvail)}（${dp.trialSafety.safe ? "安全" : "不安全"} / ${dp.trialDeadlock.deadlocked ? "实际已死锁" : "当前未死锁"}）。`,
         "DIRECT"
       );
+      const tone = dp.trialSafety.safe ? "emerald" : dp.trialDeadlock.deadlocked ? "rose" : "amber";
+      activeFxMode = { kind: "direct", tone, beaconRows: { [pid]: tone } };
       render();
+      activeFxMode = null;
       showToast(`已直接分配，Available=${vecStr(dp.trialAvail)}`, dp.trialSafety.safe ? "success" : "warn");
+      const targetRow = document.querySelector(`#matrix-tbody tr[data-row="${pid}"]`);
+      FX.stream({ from: srcBtn, to: targetRow || document.getElementById("card-matrix"), tone, duration: 540, label: `直接 +${vecStr(reqVec)}`, onArrive: () => FX.cardFlash(document.getElementById("card-matrix"), tone) });
+      FX.stream({ from: srcBtn, to: document.getElementById("card-safety"), tone, duration: 600, delay: 90, onArrive: () => FX.cardFlash(document.getElementById("card-safety"), tone) });
     });
 
     document.getElementById("btn-step-prev").addEventListener("click", () => {
       state.visibleSteps = Math.max(1, state.visibleSteps - 1);
+      activeFxMode = { kind: "step" };
       render();
+      activeFxMode = null;
     });
     document.getElementById("btn-step-next").addEventListener("click", () => {
       state.visibleSteps = state.visibleSteps + 1;
+      activeFxMode = { kind: "step" };
       render();
+      activeFxMode = null;
     });
     document.getElementById("btn-step-all").addEventListener("click", () => {
       state.visibleSteps = 99;
+      activeFxMode = { kind: "step" };
       render();
+      activeFxMode = null;
     });
 
     document.getElementById("btn-clear-log").addEventListener("click", () => {
       state.logs = [];
       render();
-    });
-
-    document.getElementById("btn-export").addEventListener("click", () => {
-      const metrics = computeMetrics(state.total, state.processes);
-      const safety = runSafetyCheck(state.total, state.processes);
-      const deadlock = runDeadlockDetection(state.total, state.processes);
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        group: "第24组",
-        topic: "题目四：资源分配安全性与死锁状态辨析",
-        activePreset: PRESETS[state.activePreset]?.name || "自定义",
-        total: state.total,
-        available: metrics.available,
-        processes: state.processes.map((p, i) => ({ ...p, need: metrics.needs[i] })),
-        safetyResult: safety,
-        deadlockResult: deadlock,
-        lastDualPath: state.lastDualPath,
-        logs: state.logs
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `banker_experiment_case${state.activePreset}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("已导出 JSON 证据文件", "success");
     });
 
     const DEMO_STEPS = [
@@ -1322,9 +2168,11 @@
       () => document.querySelector('button[data-release="0"]'),
       () => document.getElementById("btn-preset-3")
     ];
+    const DEMO_TONES = ["sky", "sky", "rose", "amber", "emerald", "rose"];
 
     let demoStepIndex = 0;
     const demoHistory = [];
+    let demoStepTimer = null;
 
     function captureSnapshot() {
       return {
@@ -1355,46 +2203,58 @@
       document.getElementById("req-1").value = snap.req1;
       document.getElementById("req-2").value = snap.req2;
       setTab(snap.activeTab);
+      activeFxMode = { kind: "quiet" };
       render();
+      activeFxMode = null;
     }
 
-    function animatePress(el) {
+    function animatePress(el, tone = "sky") {
       if (!el) return;
       el.classList.remove("sim-press");
       void el.offsetWidth;
       el.classList.add("sim-press");
+      FX.targetHalo(el, tone);
       clearTimeout(el._simPressTimer);
-      el._simPressTimer = setTimeout(() => el.classList.remove("sim-press"), 450);
+      el._simPressTimer = setTimeout(() => el.classList.remove("sim-press"), 600);
     }
 
     function triggerDemoNext() {
-      const btn = document.getElementById("btn-nav-next");
-      animatePress(btn);
+      // Intentionally NO visual reaction on #btn-nav-next itself
+      if (demoStepTimer) return;
       if (demoStepIndex >= DEMO_STEPS.length) return;
-      const getTarget = DEMO_STEPS[demoStepIndex];
+      const stepIdx = demoStepIndex;
+      const getTarget = DEMO_STEPS[stepIdx];
       const target = getTarget();
       if (!target || target.disabled) return;
+      const tone = DEMO_TONES[stepIdx] || "sky";
       demoHistory.push(captureSnapshot());
-      animatePress(target);
+      animatePress(target, tone);
       demoStepIndex++;
-      setTimeout(() => {
+      demoStepTimer = setTimeout(() => {
+        demoStepTimer = null;
         const freshTarget = getTarget();
         if (freshTarget && !freshTarget.disabled) {
           freshTarget.click();
-          animatePress(freshTarget);
+          animatePress(freshTarget, tone);
         }
-      }, 150);
+      }, 210);
     }
 
     function triggerDemoPrev() {
-      const btn = document.getElementById("btn-nav-prev");
-      animatePress(btn);
+      // Intentionally NO visual reaction on #btn-nav-prev itself
+      if (demoStepTimer) {
+        clearTimeout(demoStepTimer);
+        demoStepTimer = null;
+      }
       if (demoHistory.length === 0) return;
       const prev = demoHistory.pop();
       demoStepIndex = Math.max(0, demoStepIndex - 1);
       restoreSnapshot(prev);
       const activePresetBtn = document.getElementById(`btn-preset-${prev.activePreset}`);
-      if (activePresetBtn) animatePress(activePresetBtn);
+      if (activePresetBtn) {
+        FX.cardFlash(document.getElementById("card-safety"), prev.activePreset === 1 ? "emerald" : "amber");
+        FX.cardFlash(document.getElementById("card-deadlock"), prev.activePreset === 3 ? "rose" : "sky");
+      }
     }
 
     document.getElementById("btn-nav-next").addEventListener("click", triggerDemoNext);
@@ -1414,6 +2274,13 @@
 
     loadPreset(1);
     setTab("trace");
+    isBooting = false;
+    // Soft entrance choreography on initial load
+    requestAnimationFrame(() => {
+      FX.cardFlash(document.getElementById("card-safety"), "emerald");
+      FX.cardFlash(document.getElementById("card-deadlock"), "sky");
+      setTimeout(() => FX.cardFlash(document.getElementById("card-trace"), "emerald"), 180);
+    });
   </script>
 </body>
 </html>
