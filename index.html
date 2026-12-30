@@ -472,35 +472,23 @@
       animation: dualItemIn 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) both;
     }
 
-    /* Matrix row horizontal scan beam */
-    @keyframes rowScan {
-      0% { background-position: 150% 0; }
-      100% { background-position: -50% 0; }
-    }
+    /* Matrix row smooth entrance & uniform full-row highlight (avoids Chromium border-collapse background-size bug) */
     @keyframes rowFadeIn {
       0% { opacity: 0.35; transform: translateX(-6px); }
       100% { opacity: 1; transform: translateX(0); }
     }
     tr.fx-row-scan {
-      background-image: linear-gradient(
-        90deg,
-        transparent 0%,
-        var(--fx-wash, rgba(56, 189, 248, 0.16)) 45%,
-        var(--fx-ring, rgba(56, 189, 248, 0.26)) 50%,
-        var(--fx-wash, rgba(56, 189, 248, 0.16)) 55%,
-        transparent 100%
-      );
-      background-size: 240% 100%;
-      background-repeat: no-repeat;
-      animation:
-        rowScan 880ms cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) both,
-        rowFadeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) both;
+      animation: rowFadeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) both;
     }
     tr.fx-row-beacon {
       box-shadow: inset 2px 0 0 var(--fx-tint, rgba(56, 189, 248, 0.9));
-      background-image: linear-gradient(90deg, var(--fx-wash, rgba(56, 189, 248, 0.16)) 0%, transparent 72%);
-      transition: background-image 600ms ease, box-shadow 600ms ease;
+      background-color: var(--fx-row-bg, rgba(56, 189, 248, 0.055));
+      transition: background-color 420ms ease, box-shadow 420ms ease;
     }
+    tr.fx-row-beacon.fx-emerald { --fx-row-bg: rgba(52, 211, 153, 0.055); }
+    tr.fx-row-beacon.fx-amber   { --fx-row-bg: rgba(251, 191, 36, 0.055); }
+    tr.fx-row-beacon.fx-rose    { --fx-row-bg: rgba(244, 63, 94, 0.065); }
+    tr.fx-row-beacon.fx-sky     { --fx-row-bg: rgba(56, 189, 248, 0.06); }
 
     /* Trace row staggered entrance & passing pill glow */
     @keyframes traceRowEnter {
