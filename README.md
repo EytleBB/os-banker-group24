@@ -1,7 +1,7 @@
 # 操作系统原理课内实践 · 题目四：资源分配安全性与死锁状态辨析
 
 > **小组**：第24组（罗晓川 2024611023、Gedkanok 2024951001、王俊超 2024611102）  
-> **在线演示网址**：https://os-banker-group24.pages.dev  
+> **在线演示网址**：https://bank24.pages.dev  
 > **GitHub 仓库地址**：https://github.com/EytleBB/os-banker-group24  
 > **在线网页部署对应 Commit SHA**：`ef32401ab1a138be72f05af5ca89289e24c7de15`（完整最终提交 SHA 见提交说明与 `git rev-parse HEAD`）
 

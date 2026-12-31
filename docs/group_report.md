@@ -2,7 +2,7 @@
 
 **题目四：资源分配安全性与死锁状态辨析（银行家算法）**  
 **小组成员**：罗晓川（2024611023）、Gedkanok（2024951001）、王俊超（2024611102）（第24组）  
-**在线演示网址**：https://os-banker-group24.pages.dev  
+**在线演示网址**：https://bank24.pages.dev  
 **GitHub 仓库**：https://github.com/EytleBB/os-banker-group24  
 **在线网页部署对应 Commit SHA**：`ef32401ab1a138be72f05af5ca89289e24c7de15`
 
@@ -190,7 +190,7 @@ $$\sum Allocation + Available = Total$$
 
 ## 第 6 章 项目信息、分工与参考资料
 
-- **在线演示网址**：https://os-banker-group24.pages.dev
+- **在线演示网址**：https://bank24.pages.dev
 - **GitHub 仓库**：https://github.com/EytleBB/os-banker-group24
 - **在线网页部署对应 Commit SHA**：`ef32401ab1a138be72f05af5ca89289e24c7de15`
 
